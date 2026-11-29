@@ -39,8 +39,10 @@ Accuracy on held-out test sets:
 - Every difference between the four recipes is under 1.5 points, which is noise on
   test sets this small. Balanced sampling was kept because it was best on the unseen
   field set; it is not a proven improvement.
-- The one clear improvement from this run is potato late blight: 82% against 71%
-  before, on 14 test photos.
+- Potato late blight moved most: 75% for the deployed balanced-sampling model
+  against 71% for the control, on 14 test photos. The 82% figure belongs to the
+  class-weights experiment, which was not deployed. A gap of 4 to 11 points on 14
+  photos is one or two images, so none of this is a proven improvement.
 - The field test sets are small. One photo moves a class score by 5 to 10 points, so
   per-class ordering is rough and the overall figure is an estimate.
 - The model is still unproven on fresh photos that nobody tuned on. A final check on
