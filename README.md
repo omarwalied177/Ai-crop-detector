@@ -38,8 +38,10 @@ Reading these numbers:
 - Three other class-balance recipes (class weights, no balancing, the earlier v6 run)
   landed within about 1.5 points on every set. The gap between them is noise, so
   balanced sampling was kept mainly because it was best on the unseen field set.
-- The one clear gain from retraining the feature extractor is potato late blight,
-  82% versus 71% before, on 14 test photos.
+- Potato late blight moved most: 75% for the deployed balanced-sampling model against
+  71% for the control, on 14 test photos. The 82% figure belongs to the class-weights
+  experiment, which was not deployed. A gap of 4 to 11 points on 14 photos is one or two
+  images, so none of this is a proven improvement.
 - The field test sets are small. One photo moves a class score by several points, so
   read 86-87% as an estimate. The model has not yet been tested on a fresh set of
   photos that nobody tuned on.
@@ -48,6 +50,26 @@ Reading these numbers:
   training photos and are candidates for a "not supported" label.
 
 Details and provenance: [`reports/final_model_results.md`](reports/final_model_results.md).
+
+---
+
+## Deviations from the project proposal
+
+The original proposal (Milestone 1 scope, October 2026) described a PlantVillage-only,
+38-class, 14-crop classifier built from fine-tuned ImageNet CNNs. The built system
+differs on purpose, because PlantVillage's lab photos did not carry over to field photos.
+
+| Proposal | What was built |
+|---|---|
+| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 11 disease heads (Squash has none). 42 disease classes are deployed; the 7 classes with under 80 training photos are candidates for "not supported". |
+| Fine-tuned ResNet, EfficientNet, MobileNetV3, ConvNeXt | Milestone 2 used MobileNetV3Large (98.6% lab benchmark). The final model uses frozen CLIP, DINOv2 (with LoRA) and SigLIP encoders with a crop router and per-crop heads. |
+| Grad-CAM heatmaps in the UI | Not produced: the encoders are frozen, so there is no useful gradient path to the input. An occlusion-based heatmap is being tried as a substitute. |
+| Temperature scaling, ECE, reliability diagrams | Not done. Fixed confidence thresholds are used instead (0.35 crop, 0.60 disease). |
+| ONNX export, INT8 quantization, CPU benchmark | Not done. The service runs the PyTorch model on CPU. |
+| Azure ML registry plus Container Apps | Azure Container Apps only. Weights are kept in a private Hugging Face repo. |
+| MLflow registry, DVC, full CI | Planned. CI compiles the API and runs a health probe only. |
+| Drift monitoring (PSI/KS), Azure Monitor alerts, retraining triggers | Planned. `/api/feedback` writes to the service log only. |
+| Background-robustness tests (corner mask, background replacement) | Not run on the final model. Field validation on PlantDoc and PlantSeg is reported above. |
 
 ---
 
@@ -96,7 +118,7 @@ top-3 conditions with confidences, or "not sure"
 │   ├── js/api.js, app.js, i18n.js
 │   ├── data/knowledge_base.json
 │   └── tools/build_kb.py
-├── streamlit_app/             Streamlit UI demo (no model connected)
+├── streamlit_app/             Streamlit demo, calls the Azure API
 │   ├── app.py
 │   ├── i18n.js
 │   ├── samples/               11 PlantVillage sample photos
@@ -125,7 +147,7 @@ Multipart form upload, field `file` (JPEG, PNG or WebP, up to 10 MB). Optional f
 ```json
 {
   "request_id": "7f8b91cd-4011-4b2a-892f-bfae0dc8b3b1",
-  "model_version": "multicrop-clip-dino-v1",
+  "model_version": "final-omar-v7-balanced_sampling",
   "latency_ms": 780,
   "uncertain": false,
   "predicted_crop": "Tomato",
@@ -182,13 +204,12 @@ at it. See [`azure/DEPLOY.md`](azure/DEPLOY.md).
 
 | Target | State |
 |---|---|
-| Streamlit UI demo | Live at https://ai-crop-doctor-omar.streamlit.app/. UI only: no model is connected, so it shows no diagnosis. |
-| Azure Container Apps | Approved and scripted (`azure/deploy_azure.sh`), not deployed. Scale-to-zero, 2 vCPU / 4 GiB. |
+| Streamlit demo | Live at https://ai-crop-doctor-omar.streamlit.app/, connected to the Azure API. |
+| Azure Container Apps | Live (France Central), scale to zero, 2 vCPU / 4 GiB, CPU only. About 25 to 30 s per photo when warm; the first request after idle can take a few minutes. |
 | Hugging Face Space | Not possible on the free plan: Gradio and Docker Spaces need a paid plan. |
 
-`azure/main.py` implements the API contract and loads the previous model bundle
-(CLIP + DINOv2, before SigLIP and LoRA). The container that serves the final weights
-is the one being deployed to Azure.
+The Azure service serves the final balanced-sampling weights (model version
+`final-omar-v7-balanced_sampling`).
 
 ---
 
@@ -205,3 +226,4 @@ is the one being deployed to Azure.
   the one the deployment targets.
 
 The earlier numbers were not wrong for the model they measured. They are simply older.
+
