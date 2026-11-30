@@ -99,6 +99,19 @@ top-3 conditions with confidences, or "not sure"
 
 ---
 
+## Milestones and notebooks
+
+Project files for each milestone are in the team Google Drive folder "AI Crop Doctor" (Milestone 1 to 5). Kaggle notebooks (team account `mohamedmohamed778`):
+
+| Milestone | Notebook | Link |
+|---|---|---|
+| 2 | Crop classifier (14 crops, frozen CLIP + DINOv2) | https://www.kaggle.com/code/mohamedmohamed778/clip-crop-class |
+| 2 | Crop router + disease heads | https://www.kaggle.com/code/mohamedmohamed778/one-step-befor-final |
+| 2 | Full final run with imbalance handling (source of the deployed model) | https://www.kaggle.com/code/mohamedmohamed778/final-omar |
+| 3 | Final: Tomato head expansion | https://www.kaggle.com/code/mohamedmohamed778/final |
+
+The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 42 disease classes the deployed model supports.
+
 ## Repository layout
 
 ```
@@ -126,6 +139,10 @@ top-3 conditions with confidences, or "not sure"
 ├── notebooks/
 │   ├── 2_Model_Development_Evaluation.ipynb
 │   └── 4_Final_Heads_Expansion.ipynb
+├── docs/
+│   ├── AI_Crop_Doctor_Final_Presentation.pptx   Final graduation presentation
+│   ├── Kaggle_Notebooks_M2.md                   Milestone 2 Kaggle notebook links
+│   └── Kaggle_Notebooks_M3.md                   Milestone 3 Kaggle notebook link
 └── reports/
     ├── m2_final_report.json
     ├── test_classification_report.csv
