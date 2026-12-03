@@ -23,7 +23,7 @@ Team 36, DEPI AI & Data Science graduation project. Each member owned one projec
 | | Mohamed Mohamed Abdelhameed | 2 | |
 | | Abdelrahman Yasser Mohamed | 4 | |
 | | Abdelrahman Ahmed Mohamed | 5 | |
-| | Abdelmonem Mohamed Abdelmonem | 5 | |
+| <a href="https://github.com/2monem"><img src="https://avatars.githubusercontent.com/u/134233959?v=4" width="48" alt="2monem"></a> | Abdelmonem Mohamed Abdelmonem | 5 | [@2monem](https://github.com/2monem) |
 
 ---
 
