@@ -12,6 +12,27 @@ adapter are trained.
 
 ---
 
+## Team
+
+Team 36, DEPI AI & Data Science graduation project. Each member owned one project milestone.
+
+| | Member | Milestone | GitHub |
+|---|---|---|---|
+| <a href="https://github.com/omarwalied177"><img src="https://avatars.githubusercontent.com/u/113600083?v=4" width="48" alt="omarwalied177"></a> | Omar Walied Mohamed (Team Leader, presenter) | 3 | [@omarwalied177](https://github.com/omarwalied177) |
+| <a href="https://github.com/Yousefeid1"><img src="https://avatars.githubusercontent.com/u/185840742?v=4" width="48" alt="Yousefeid1"></a> | Youseef Eid Abdelmogy | 1 | [@Yousefeid1](https://github.com/Yousefeid1) |
+| | Mohamed Mohamed Abdelhameed | 2 | |
+| | Abdelrahman Yasser Mohamed | 4 | |
+| | Abdelrahman Ahmed Mohamed | 5 | |
+| | Abdelmonem Mohamed Abdelmonem | 5 | |
+
+---
+
+## Live demo
+
+https://ai-crop-doctor-omar.streamlit.app/ (the first request after idle can take a few minutes).
+
+---
+
 ## Final model (28 November 2026)
 
 | | |
@@ -243,4 +264,3 @@ The Azure service serves the final balanced-sampling weights (model version
   the one the deployment targets.
 
 The earlier numbers were not wrong for the model they measured. They are simply older.
-
