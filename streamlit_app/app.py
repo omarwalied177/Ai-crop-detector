@@ -136,6 +136,10 @@ h3.sec{{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;font-weight:7
 [class*="st-key-th_"] img{{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease;cursor:pointer;border:2px solid var(--line)}}
 [class*="st-key-th_"] img:hover{{transform:translateY(-3px) scale(1.04);box-shadow:0 8px 20px rgba(6,78,59,.25);border-color:var(--leaf)}}
 .stButton>button:hover{{filter:brightness(1.08);transform:translateY(-1px)}}
+[class*="st-key-s_"] button{{background:#334155;color:#fff;border:none}}
+[class*="st-key-s_"] button p{{color:#fff}}
+[class*="st-key-s_"] button:hover{{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}}
+.notes{{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:12px;font-size:.88rem;color:var(--ink);font-weight:600;line-height:1.7}}
 .st-key-cancel_photo button{{background:#fff;color:#b91c1c;border:2px solid #dc2626}}
 .gc{{border:1.5px dashed var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:.85rem;margin-top:10px}}
 </style>
@@ -217,6 +221,7 @@ def confirm_remove(next_sample=None):
         st.session_state.pop("sample", None)
         if next_sample:
             st.session_state["sample"] = next_sample
+            st.session_state["scroll_up"] = True
         st.rerun()
     if c_no.button("Keep it", use_container_width=True, key="dlg_no"):
         st.rerun()
@@ -236,28 +241,15 @@ def load_sample(key):
         return jpg.read_bytes()
     return base64.b64decode((HERE / "samples" / f"{key}.b64").read_text())
 SAMPLES = json.loads((HERE / "samples" / "samples.json").read_text()) if (HERE / "samples" / "samples.json").exists() else {}
-st.markdown(f'<div class="card"><b>{icon("image")} Try a sample photo</b><br><span style="color:var(--muted);font-size:.85rem">Real PlantVillage lab photos. Hover for the true label, click one to test it.</span></div>', unsafe_allow_html=True)
 chosen = None
-cols = st.columns(6)
-for i, (k, m) in enumerate(SAMPLES.items()):
-    name = m["label"].replace("___", " - ").replace("_", " ").replace("(maize)", "").replace("  ", " ").strip()
-    with cols[i % 6]:
-        with st.container(key="th_" + k):
-            st.image(load_sample(k), use_container_width=True)
-        if st.button(name, key="s_" + k, use_container_width=True, help="True label: " + m["label"].replace("___", " - ").replace("_", " ")):
-            if photo:
-                confirm_remove(k)
-            else:
-                st.session_state["sample"] = k
 if photo:
     st.session_state.pop("sample", None)
 elif st.session_state.get("sample") in SAMPLES:
     chosen = st.session_state["sample"]
 
+st.markdown('<div id="result-anchor"></div>', unsafe_allow_html=True)
 if photo or chosen:
     data = photo.getvalue() if photo else load_sample(chosen)
-    if chosen:
-        st.caption("Sample: true label = " + SAMPLES[chosen]["label"] + ". Source: " + SAMPLES[chosen]["source"])
     c1, c2 = st.columns(2)
     c1.image(data, use_container_width=True)
     preds, demo = predict(data, photo.name if photo else chosen + ".jpg")
@@ -282,6 +274,29 @@ if photo or chosen:
                     st.markdown(ah, unsafe_allow_html=True)
                 else:
                     st.markdown(f'<div class="adv"><div class="adv-h"><span class="ic">{icon("leaf",18)}</span>What you can do</div>No sourced advice is listed yet for this condition.<div class="consult" style="margin-top:10px">&#9888; {CONSULT}</div></div>', unsafe_allow_html=True)
+
+st.markdown(f'<h3 class="sec">{icon("image",22)} Try a sample photo</h3>'
+            '<div class="notes"><div>&#9888; The model can make mistakes. Do not rely on a single result.</div>'
+            '<div>&#10003; Lab images are preferred: one leaf, natural light, plain background.</div></div>', unsafe_allow_html=True)
+cols = st.columns(6)
+for i, (k, m) in enumerate(SAMPLES.items()):
+    name = m["label"].replace("___", " - ").replace("_", " ").replace("(maize)", "").replace("  ", " ").strip()
+    with cols[i % 6]:
+        with st.container(key="th_" + k):
+            st.image(load_sample(k), use_container_width=True)
+        if st.button(name, key="s_" + k, use_container_width=True, help="True label: " + m["label"].replace("___", " - ").replace("_", " ")):
+            if photo:
+                confirm_remove(k)
+            else:
+                st.session_state["sample"] = k
+                st.session_state["scroll_up"] = True
+                st.rerun()
+if st.session_state.pop("scroll_up", False):
+    try:
+        import streamlit.components.v1 as components
+        components.html("<script>const d=window.parent.document.getElementById('result-anchor');if(d){d.scrollIntoView({behavior:'smooth',block:'start'});}</script>", height=0)
+    except Exception:
+        pass  # scrolling is only a convenience
 
 st.markdown(f'<h3 class="sec">{t("tips_title")}</h3><div class="grid">'
             + "".join(f'<div class="tip"><b>{t(a)}</b>{t(b)}</div>' for a, b in
