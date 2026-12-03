@@ -10,6 +10,11 @@ API_URL = os.environ.get("API_URL", "https://cropdoctor-api.happyflower-321b24d3
 THRESHOLD = 0.60
 st.set_page_config(page_title="AI Crop Doctor", page_icon="🌿", layout="centered")
 
+import sys
+sys.path.insert(0, str(HERE))
+from advice import advice_for, CONSULT
+
+
 @st.cache_data
 def load_i18n():
     src = (HERE / "i18n.js").read_text(encoding="utf-8")
@@ -188,6 +193,17 @@ if photo or chosen:
                 html += f'<div style="display:flex;justify-content:space-between;font-weight:600"><span>{l}</span><span>{c*100:.0f}%</span></div><div class="bar"><div style="width:{c*100:.0f}%"></div></div>'
             html += '<div class="gc">Grad-CAM: not available for the current model (frozen CLIP + DINOv2 features, no CNN gradient path). No heatmap is being faked.</div></div>'
             st.markdown(html, unsafe_allow_html=True)
+            if preds[0][1] >= THRESHOLD:
+                adv = advice_for(preds[0][0])
+                if adv:
+                    bullets, src_name, src_url = adv
+                    ah = '<div class="card"><div class="res-title" style="font-size:1.05rem">General advice</div><ul style="margin:6px 0 8px 18px">' + "".join(f"<li>{b}</li>" for b in bullets) + "</ul>"
+                    if src_url:
+                        ah += f'<div style="color:var(--muted);font-size:.8rem">Source: <a href="{src_url}" target="_blank">{src_name}</a></div>'
+                    ah += f'<div class="gc">{CONSULT}</div></div>'
+                    st.markdown(ah, unsafe_allow_html=True)
+                else:
+                    st.markdown(f'<div class="card"><div class="res-title" style="font-size:1.05rem">General advice</div>No sourced advice is listed yet for this condition. {CONSULT}</div>', unsafe_allow_html=True)
 
 st.markdown(f'<h3 class="sec">{t("tips_title")}</h3><div class="grid">'
             + "".join(f'<div class="tip"><b>{t(a)}</b>{t(b)}</div>' for a, b in
