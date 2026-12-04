@@ -83,7 +83,7 @@
       btn_back_to_top: "Top",
       how_title: "How it works",
       how_1_t: "Add a photo", how_1_d: "Upload an image or take one with your camera.",
-      how_2_t: "The model compares it", how_2_d: "The photo is compared with 42 conditions across 11 crops (12 crops are recognized), including healthy leaves.",
+      how_2_t: "The model compares it", how_2_d: "The photo is compared with 54 conditions across 11 crops (12 crops are recognized), including healthy leaves.",
       how_3_t: "Read, then verify", how_3_d: "See the top three possibilities, what the model focused on, and practical guidance to discuss with an expert.",
       footer_note: "AI Crop Doctor, graduation project.",
       demo_banner: "Demo mode: these results are simulated and must not be used for decisions.",
@@ -170,7 +170,7 @@
       btn_back_to_top: "للأعلى",
       how_title: "كيف يعمل",
       how_1_t: "أضف صورة", how_1_d: "ارفع صورة أو التقطها بالكاميرا.",
-      how_2_t: "يقارنها النموذج", how_2_d: "تُقارن الصورة بـ 42 حالة في 11 محصولًا (يتعرف النموذج على 12 محصولًا)، تشمل الأوراق السليمة.",
+      how_2_t: "يقارنها النموذج", how_2_d: "تُقارن الصورة بـ 54 حالة في 11 محصولًا (يتعرف النموذج على 12 محصولًا)، تشمل الأوراق السليمة.",
       how_3_t: "اقرأ ثم تحقق", how_3_d: "شاهد أكثر ثلاثة احتمالات، وما ركّز عليه النموذج، وإرشادات عملية لمناقشتها مع خبير.",
       footer_note: "دكتور المحاصيل، مشروع تخرج.",
       demo_banner: "وضع تجريبي: هذه النتائج محاكاة ولا يجوز الاعتماد عليها في اتخاذ القرارات.",
@@ -228,3 +228,4 @@
 
   window.CD_I18N = { t: t, apply: apply, setLang: setLang, detect: detect, getLang: function () { return current; }, STR: STR };
 })();
+
