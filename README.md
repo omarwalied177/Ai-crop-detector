@@ -41,7 +41,7 @@ Screenshots of the live app:
 
 ---
 
-## Final model (28 November 2026)
+## Final model (upgraded heads live since 4 December 2026)
 
 | | |
 |---|---|
@@ -49,9 +49,20 @@ Screenshots of the live app:
 | Heads | 12-crop router plus one disease head per crop: 11 heads, because Squash has no disease head. |
 | Training pool | 53 crop+disease classes across 12 crops. |
 | Class balance | Sampling balanced by class, source and image group (the `balsample` variant). |
-| Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights`, folder `balsample`, about 199 MB: `router.pt`, 11 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
+| Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v2` (the older `omarwalied/ai-crop-doctor-weights` is kept as the previous version), about 199 MB: `router.pt`, 11 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
 
-Held-out test accuracy, balanced-sampling run:
+Live results (measured on 3,921 untouched photos across all 12 crops; the confidence curve uses a 3,388-photo subset). The upgraded heads are 83.4% correct when the app answers every photo, against 64.0% for the earlier model on the same photos. The live threshold is 0.70:
+
+| Answer threshold | Photos answered | Correct when answered |
+|---|---|---|
+| 0.60 | 86.1% | 88.3% |
+| **0.70 (live)** | **79.3%** | **90.5%** |
+| 0.80 | 70.4% | 92.7% |
+| 0.90 | 55.7% | 94.8% |
+
+The honest claim is 90.5% correct on the 79% of photos the app answers, and "Not sure" on the other 21%. It is not 90% on every photo. Tomato is the weakest crop (81.6% correct at 0.70 on 560 answered photos, 89.4% at 0.90); potato is 85.0% at 0.70 (287 photos). On the 2,848 photos of diseases the earlier model already knew, the upgraded heads score 88.1% against 86.5%. Held-out scores for the new tomato head: PlantWild 66.5%, PlantDoc 70.4%, PlantSeg 90.2%; potato: 84.0%, 40.9%, 77.4%. The live API was also checked after the upgrade on 5 sample photos (tomato late blight, tomato early blight, tomato healthy, corn common rust, grape black rot), all correct.
+
+Held-out test accuracy of the earlier balanced-sampling model (before the heads upgrade):
 
 | Test set | Accuracy |
 |---|---|
@@ -64,10 +75,10 @@ the scored count is smaller than the raw set size.
 
 Reading these numbers:
 
-- Three other class-balance recipes (class weights, no balancing, the earlier v6 run)
+- These notes describe the earlier model. Three other class-balance recipes (class weights, no balancing, the earlier v6 run)
   landed within about 1.5 points on every set. The gap between them is noise, so
   balanced sampling was kept mainly because it was best on the unseen field set.
-- Potato late blight moved most: 75% for the deployed balanced-sampling model against
+- Potato late blight moved most: 75% for the earlier balanced-sampling model against
   71% for the control, on 14 test photos. The 82% figure belongs to the class-weights
   experiment, which was not deployed. A gap of 4 to 11 points on 14 photos is one or two
   images, so none of this is a proven improvement.
@@ -90,10 +101,10 @@ differs on purpose, because PlantVillage's lab photos did not carry over to fiel
 
 | Proposal | What was built |
 |---|---|
-| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 11 disease heads (Squash has none). 42 disease classes are deployed; the 7 classes with under 80 training photos are candidates for "not supported". |
+| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 11 disease heads (Squash has none). 54 disease classes are live; the 7 classes with under 80 training photos are candidates for "not supported". |
 | Fine-tuned ResNet, EfficientNet, MobileNetV3, ConvNeXt | Milestone 2 used MobileNetV3Large (98.6% lab benchmark). The final model uses frozen CLIP, DINOv2 (with LoRA) and SigLIP encoders with a crop router and per-crop heads. |
 | Grad-CAM heatmaps in the UI | Not produced: the encoders are frozen, so there is no useful gradient path to the input. An occlusion-based heatmap is being tried as a substitute. |
-| Temperature scaling, ECE, reliability diagrams | Not done. Fixed confidence thresholds are used instead (0.35 crop, 0.60 disease). |
+| Temperature scaling, ECE, reliability diagrams | Not done. Fixed confidence thresholds are used instead (0.35 crop, 0.70 disease). |
 | ONNX export, INT8 quantization, CPU benchmark | Not done. The service runs the PyTorch model on CPU. |
 | Azure ML registry plus Container Apps | Azure Container Apps only. Weights are kept in a private Hugging Face repo. |
 | MLflow registry, DVC, full CI | Planned. CI compiles the API and runs a health probe only. |
@@ -122,7 +133,7 @@ top-3 conditions with confidences, or "not sure"
 
 - Crop confidence below 0.35: the photo is reported as not diagnosed instead of
   running a disease head on a guess.
-- Top disease confidence below 0.60: the answer is flagged `uncertain`.
+- Top disease confidence below 0.70: the answer is flagged `uncertain`.
 - Grad-CAM is not produced: the encoders are frozen, so there is no useful gradient
   path to the input.
 
@@ -136,10 +147,10 @@ Project files for each milestone are in the team Google Drive folder "AI Crop Do
 |---|---|---|
 | 2 | Crop classifier (14 crops, frozen CLIP + DINOv2) | https://www.kaggle.com/code/mohamedmohamed778/clip-crop-class |
 | 2 | Crop router + disease heads | https://www.kaggle.com/code/mohamedmohamed778/one-step-befor-final |
-| 2 | Full final run with imbalance handling (source of the deployed model) | https://www.kaggle.com/code/mohamedmohamed778/final-omar |
+| 2 | Full final run with imbalance handling (source of the earlier model) | https://www.kaggle.com/code/mohamedmohamed778/final-omar |
 | 3 | Final: Tomato head expansion | https://www.kaggle.com/code/mohamedmohamed778/final |
 
-The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 42 disease classes the deployed model supports.
+The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 54 disease classes the live model supports.
 
 ## Repository layout
 
@@ -254,8 +265,7 @@ at it. See [`azure/DEPLOY.md`](azure/DEPLOY.md).
 | Azure Container Apps | Live (France Central), scale to zero, 2 vCPU / 4 GiB, CPU only. About 25 to 30 s per photo when warm; the first request after idle can take a few minutes. |
 | Hugging Face Space | Not possible on the free plan: Gradio and Docker Spaces need a paid plan. |
 
-The Azure service serves the final balanced-sampling weights (model version
-`final-omar-v7-balanced_sampling`).
+The Azure service serves the upgraded heads from `omarwalied/ai-crop-doctor-weights-v2` (54 disease classes, answer threshold 0.70; model version string `final-omar-v7-balanced_sampling`). The previous weights stay in `omarwalied/ai-crop-doctor-weights`; setting the Container App's `WEIGHTS_REPO` and `CONFIDENCE_THRESHOLD` environment variables back (or removing them) returns the service to the earlier model.
 
 ---
 
@@ -272,3 +282,4 @@ The Azure service serves the final balanced-sampling weights (model version
   the one the deployment targets.
 
 The earlier numbers were not wrong for the model they measured. They are simply older.
+
