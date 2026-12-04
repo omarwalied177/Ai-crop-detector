@@ -25,20 +25,20 @@ def load_i18n():
     return out
 T = load_i18n()
 
-# All classes the final model supports (balanced-sampling run, final-omar v7): 12 crops, 11 disease heads, 42 disease classes.
+# All classes the final model supports (balanced-sampling run, final-omar v7): 12 crops, 11 disease heads, 54 disease classes.
 # Squash is recognized as a crop but has no disease head. Source: class_lists.json of the deployed weights.
 DIAGNOSED = {
-    "Apple": ["Apple scab", "Healthy"],
+    "Apple": ["Apple scab", "Black rot", "Mosaic virus", "Rust", "Healthy"],
     "Blueberry": ["Anthracnose", "Botrytis blight", "Mummy berry", "Rust", "Scorch", "Healthy"],
     "Cherry": ["Leaf spot", "Powdery mildew", "Healthy"],
-    "Corn (maize)": ["Gray leaf spot", "Common rust"],
+    "Corn (maize)": ["Gray leaf spot", "Common rust", "Northern leaf blight", "Smut", "Healthy"],
     "Grape": ["Black rot", "Downy mildew", "Leaf spot", "Leafroll disease", "Healthy"],
     "Peach": ["Brown rot", "Leaf curl", "Scab", "Healthy"],
-    "Potato": ["Early blight", "Late blight"],
+    "Potato": ["Early blight", "Late blight", "Healthy"],
     "Raspberry": ["Fire blight", "Gray mold", "Leaf spot", "Yellow rust", "Healthy"],
     "Soybean": ["Bacterial blight", "Brown spot", "Downy mildew", "Frog eye leaf spot", "Mosaic", "Rust", "Healthy"],
     "Strawberry": ["Anthracnose", "Leaf scorch", "Healthy"],
-    "Tomato": ["Early blight", "Late blight", "Healthy"],
+    "Tomato": ["Bacterial spot", "Early blight", "Late blight", "Leaf mold", "Mosaic virus", "Septoria leaf spot", "Yellow leaf curl virus", "Healthy"],
 }
 RECOGNIZED = ["Squash"]
 LABELS = ["Tomato - Early blight", "Corn - Common rust", "Potato - Late blight", "Apple - Healthy"]
@@ -309,6 +309,7 @@ st.markdown(f'<h3 class="sec">{t("how_title")}</h3><div class="grid">'
 
 chips = "".join(f'<div style="margin-top:10px"><b>{c}</b><div class="cls">' + "".join(f'<span class="chip">{d}</span>' for d in ds) + '</div></div>' for c, ds in DIAGNOSED.items())
 rec = "".join(f'<span class="chip muted">{c}</span>' for c in RECOGNIZED)
-st.markdown('<h3 class="sec">Supported classes</h3><div class="card">The model covers 12 crops and 42 disease classes. Conditions per crop:'
+st.markdown('<h3 class="sec">Supported classes</h3><div class="card">The model covers 12 crops and 54 disease classes. Conditions per crop:'
             f'{chips}<div style="margin-top:14px"><b>Crop recognized, no disease head</b><div class="cls">{rec}</div></div>'
-            '<p style="color:var(--muted);font-size:.8rem;margin-top:12px">Source: class list of the deployed final model (12 crops, 11 disease heads, 42 classes). Weak classes with few training photos may show a low-confidence warning.</p></div>', unsafe_allow_html=True)
+            '<p style="color:var(--muted);font-size:.8rem;margin-top:12px">Source: class list of the deployed final model (12 crops, 11 disease heads, 54 classes). Weak classes with few training photos may show a low-confidence warning.</p></div>', unsafe_allow_html=True)
+
