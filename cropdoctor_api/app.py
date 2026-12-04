@@ -15,10 +15,10 @@ from huggingface_hub import snapshot_download, hf_hub_download
 
 log = logging.getLogger("cropdoctor")
 logging.basicConfig(level=logging.INFO)
-WEIGHTS_REPO = os.environ.get("WEIGHTS_REPO", "omarwalied/ai-crop-doctor-weights")
+WEIGHTS_REPO = os.environ.get("WEIGHTS_REPO", "omarwalied/ai-crop-doctor-weights-v2")
 HF_TOKEN = os.environ.get("HF_TOKEN")
 WEIGHTS_DIR = os.environ.get("WEIGHTS_DIR", "")      # local folder override (tests)
-CONF_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", "0.60"))
+CONF_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", "0.70"))
 MIN_CROP_CONF = float(os.environ.get("MIN_CROP_CONFIDENCE", "0.50"))
 MODEL_VERSION = "final-omar-v7-balanced_sampling"
 CLIP_NAME = "openai/clip-vit-large-patch14-336"; DINO_NAME = "facebook/dinov2-large"; SIG_NAME = "google/siglip-so400m-patch14-384"
