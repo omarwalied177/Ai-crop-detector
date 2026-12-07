@@ -41,7 +41,7 @@ Screenshots of the live app:
 
 ---
 
-## Final model (upgraded heads live since 4 December 2026)
+## Final model (upgraded heads live since 4 December 2026; Potato heads updated 7 December 2026)
 
 | | |
 |---|---|
@@ -49,18 +49,35 @@ Screenshots of the live app:
 | Heads | 12-crop router plus one disease head per crop: 11 heads, because Squash has no disease head. |
 | Training pool | 53 crop+disease classes across 12 crops. |
 | Class balance | Sampling balanced by class, source and image group (the `balsample` variant). |
-| Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v2` (the older `omarwalied/ai-crop-doctor-weights` is kept as the previous version), about 199 MB: `router.pt`, 11 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
+| Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v3` (v2 is the previous model, and the older `omarwalied/ai-crop-doctor-weights` is the one before that), about 199 MB: `router.pt`, 11 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
 
-Live results (measured on 3,921 untouched photos across all 12 crops; the confidence curve uses a 3,388-photo subset). The upgraded heads are 83.4% correct when the app answers every photo, against 64.0% for the earlier model on the same photos. The live threshold is 0.70:
+Live results (measured on 3,921 untouched photos across all 12 crops, with the v9 heads on 4 December 2026; the Potato head changed on 7 December, see the next section). The upgraded heads are 83.4% correct when the app answers every photo, against 64.0% for the earlier model on the same photos. The live threshold is 0.70:
 
 | Answer threshold | Photos answered | Correct when answered |
 |---|---|---|
-| 0.60 | 86.1% | 88.3% |
-| **0.70 (live)** | **79.3%** | **90.5%** |
-| 0.80 | 70.4% | 92.7% |
-| 0.90 | 55.7% | 94.8% |
+| 0.60 | 84.9% | 88.8% |
+| **0.70 (live)** | **77.4%** | **91.1%** |
+| 0.80 | 68.5% | 93.2% |
+| 0.90 | 52.7% | 95.1% |
 
-The honest claim is 90.5% correct on the 79% of photos the app answers, and "Not sure" on the other 21%. It is not 90% on every photo. Tomato is the weakest crop (81.6% correct at 0.70 on 560 answered photos, 89.4% at 0.90); potato is 85.0% at 0.70 (287 photos). On the 2,848 photos of diseases the earlier model already knew, the upgraded heads score 88.1% against 86.5%. Held-out scores for the new tomato head: PlantWild 66.5%, PlantDoc 70.4%, PlantSeg 90.2%; potato: 84.0%, 40.9%, 77.4%. The live API was also checked after the upgrade on 5 sample photos (tomato late blight, tomato early blight, tomato healthy, corn common rust, grape black rot), all correct.
+The honest claim is 91.1% correct on the 77.4% of photos the app answers, and "Not sure" on the other 22.6%. It is not 91% on every photo: answering all of them, the heads are 83.4% correct. Tomato is the weakest crop (81.0% correct at 0.70 on 536 answered photos). On the 2,848 photos of diseases the earlier model already knew, the upgraded heads score 88.1% against 86.5%. Held-out scores for the new tomato head: PlantWild 67.7%, PlantDoc 70.4%, PlantSeg 90.2%; potato: 83.3%, 45.5%, 74.2%. The live API was also checked after the upgrade on 5 sample photos (tomato late blight, tomato early blight, tomato healthy, corn common rust, grape black rot), all correct.
+
+### Potato heads (live since 7 December 2026)
+
+The Potato head was retrained on field photos and deployed on 7 December 2026. It was scored once, after the heads were frozen, on 1,500 untouched Potato photos (500 each of Early blight, Late blight and healthy) that were never encoded, never trained on and never used to choose anything:
+
+| | Deployed v9 head | New head | Change |
+|---|---|---|---|
+| All 1,500 photos | 87.40% | 99.07% | +11.67 points |
+| Late blight (500) | 64.0% | 99.0% | +35.0 |
+| healthy (500) | 99.4% | 100.0% | +0.6 |
+| Early blight (500) | 98.8% | 98.2% | -0.6, which is 3 photos and noise |
+
+All of the gain is late blight, which was the weakest Potato class: 180 photos the old head got wrong are right now, and 5 it got right are wrong. Whole-model on the development set: 83.55% on 3,921 photos and 84.04% on 4,203, because no other crop's head changed.
+
+What this does not claim: these are unseen photos from the same sources the head was trained on, not a new distribution. The other crops' heads were not touched, so their earlier numbers still stand.
+
+Rollback: the v9 Potato head is kept at `old_versions/potato_v9.pt` inside `omarwalied/ai-crop-doctor-weights-v3`, and setting the Container App's `WEIGHTS_REPO` back to `omarwalied/ai-crop-doctor-weights-v2` returns the whole model to the previous state.
 
 Held-out test accuracy of the earlier balanced-sampling model (before the heads upgrade):
 
