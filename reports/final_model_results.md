@@ -11,9 +11,9 @@ after 1h47m on a GPU. Four class-balance recipes were trained in the same run an
 compared on the same test sets: balanced sampling, class weights, no balancing, and the
 earlier v6 model.
 
-The run has 53 crop+disease classes in the training pool, across 12 crops, with disease
-heads for 11 crops. Squash has no disease head. No new classes were added relative to
-the earlier run.
+The deployed model has a disease head for every one of the 12 crops: 56 disease classes.
+The training pool behind the other eleven was 53 crop+disease classes; Squash's two
+classes came on 8 December 2026 from a separate retrain, not from that pool.
 
 ## Architecture
 
@@ -21,7 +21,7 @@ the earlier run.
 |---|---|
 | Encoders | CLIP ViT-L/14-336, DINOv2-Large, SigLIP-so400m-384 |
 | Adaptation | LoRA on DINOv2, r=8, alpha=16, targets query and value. LoRA validation accuracy 0.693. |
-| Heads | 12-crop router, then one disease head per crop (11 heads) |
+| Heads | 12-crop router, then one disease head per crop (12 heads) |
 | Balance | Sampling balanced by class, source and image group |
 
 ## Results
