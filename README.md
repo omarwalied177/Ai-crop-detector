@@ -41,7 +41,7 @@ Screenshots of the live app:
 
 ---
 
-## Final model (upgraded heads live since 4 December 2026; Potato heads updated 7 December 2026)
+## Final model (upgraded heads live since 4 December 2026; Potato heads updated 7 December 2026; Corn heads updated 8 December 2026)
 
 | | |
 |---|---|
@@ -78,6 +78,56 @@ All of the gain is late blight, which was the weakest Potato class: 180 photos t
 What this does not claim: these are unseen photos from the same sources the head was trained on, not a new distribution. The other crops' heads were not touched, so their earlier numbers still stand.
 
 Rollback: the v9 Potato head is kept at `old_versions/potato_v9.pt` inside `omarwalied/ai-crop-doctor-weights-v3`, and setting the Container App's `WEIGHTS_REPO` back to `omarwalied/ai-crop-doctor-weights-v2` returns the whole model to the previous state.
+
+### Corn heads (live since 8 December 2026)
+
+The Corn head was retrained on field photos and deployed on 8 December 2026. It was
+scored once, after the head was frozen, on 473 untouched Corn field photos (223 gray leaf
+spot, 250 healthy) that the head never trained on and that were not used to choose
+anything:
+
+| | Deployed head | New head | Change |
+|---|---|---|---|
+| All 473 photos | 73.57% | 99.37% | +25.80 points |
+| Gray leaf spot (223) | 52.0% | 99.6% | +47.5 |
+| healthy (250) | 92.8% | 99.2% | +6.4 |
+
+124 photos the old head got wrong are right now, and 2 it got right are wrong; 106 of the
+124 are gray leaf spot. On the 450 held-out PlantWild Corn photos, which cover all five
+Corn classes, the new head is 83.1% against 82.2%.
+
+The gate it did not pass, and why it shipped: the retrain rule was that no class may lose
+more than 2 points against the head it replaces. On the 473 field photos every class
+gained. On a four-photo gray leaf spot cell inside the plant-disease test set one photo
+flipped, which reads as a 25-point drop for that cell and -2.22 for the worst class, so
+the rule as written rejected the head. The field measurement above is 473 photos and that
+cell is 4. Omar took the decision to ship with both numbers in front of him.
+
+What this does not claim: the field set is gray leaf spot and healthy only, from one
+season and one field source. It says nothing about common rust, Northern leaf blight or
+smut in the field, and the 473 photos are unseen photos from the same sources, not a new
+distribution.
+
+Rollback and provenance: the head that shipped before is kept at
+`old_versions/cornmaize_v9.pt` inside `omarwalied/ai-crop-doctor-weights-v3` (16,312,429
+bytes, sha256 `c45f5f69e7fbb24edfba733a915306f0b51649155873a99a503238cd01d2e8e9`). The
+deployed head is `heads/cornmaize.pt` in the same repo, 16,312,465 bytes, sha256
+`96e00202f46f9ff11e86b9d23adbddcc31132f06c5dd6025d45a4a5672001018`, and that is the file
+that was measured. The retrain cells are in the
+[`corn-head-train-and-gate`](https://www.kaggle.com/code/omarwalied2005/corn-head-train-and-gate)
+notebook, and [`notebooks/head-expansion-retrain/MANIFEST.md`](notebooks/head-expansion-retrain/MANIFEST.md)
+documents the method the head expansion follows.
+
+### What the app does not cover
+
+The router knows 12 crops and 11 of them have a disease head in the deployed weights:
+`config.json` lists heads for Tomato, Apple, Corn, Grape, Potato, Blueberry, Cherry, Peach,
+Raspberry, Soybean and Strawberry, and the 54 disease classes in `class_lists.json` are
+those 11 crops. Squash is one of the 12 router classes but has no head in that repo, so a
+Squash photo gets the crop name and no diagnosis. Everything outside the 12 is outside the
+model: 1,855 of the PlantWild test photos belong to 49 crops with no head at all, and a
+basil or citrus leaf is not one of the 12, so the router has to pick one of them and the
+app either answers "not sure" or names the wrong crop's disease.
 
 Held-out test accuracy of the earlier balanced-sampling model (before the heads upgrade):
 
@@ -282,7 +332,7 @@ at it. See [`azure/DEPLOY.md`](azure/DEPLOY.md).
 | Azure Container Apps | Live (France Central), scale to zero, 2 vCPU / 4 GiB, CPU only. About 25 to 30 s per photo when warm; the first request after idle can take a few minutes. |
 | Hugging Face Space | Not possible on the free plan: Gradio and Docker Spaces need a paid plan. |
 
-The Azure service serves the upgraded heads from `omarwalied/ai-crop-doctor-weights-v2` (54 disease classes, answer threshold 0.70; model version string `final-omar-v7-balanced_sampling`). The previous weights stay in `omarwalied/ai-crop-doctor-weights`; setting the Container App's `WEIGHTS_REPO` and `CONFIDENCE_THRESHOLD` environment variables back (or removing them) returns the service to the earlier model.
+The Azure service serves the heads from `omarwalied/ai-crop-doctor-weights-v3` (54 disease classes, answer threshold 0.70; model version string `final-omar-v7-balanced_sampling`). The previous weights stay in `omarwalied/ai-crop-doctor-weights-v2`; setting the Container App's `WEIGHTS_REPO` back to `...-v2` returns the service to the model as it was before 7 December. The service downloads the weights repo when the container starts, so a change in the repo takes effect at the next restart, not immediately.
 
 ---
 
