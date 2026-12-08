@@ -41,15 +41,15 @@ Screenshots of the live app:
 
 ---
 
-## Final model (upgraded heads live since 4 December 2026; Potato heads updated 7 December 2026; Corn heads updated 8 December 2026)
+## Final model (upgraded heads live since 4 December 2026; Potato heads updated 7 December 2026; Corn and Squash heads updated 8 December 2026)
 
 | | |
 |---|---|
 | Encoders | CLIP ViT-L/14-336, DINOv2-Large with LoRA (r=8, alpha=16, on query and value), SigLIP-so400m-384. Frozen, apart from the LoRA adapter on DINOv2. |
-| Heads | 12-crop router plus one disease head per crop: 11 heads, because Squash has no disease head. |
+| Heads | 12-crop router plus one disease head for every one of the 12 crops: 12 heads, 56 disease classes. |
 | Training pool | 53 crop+disease classes across 12 crops. |
 | Class balance | Sampling balanced by class, source and image group (the `balsample` variant). |
-| Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v3` (v2 is the previous model, and the older `omarwalied/ai-crop-doctor-weights` is the one before that), about 199 MB: `router.pt`, 11 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
+| Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v3` (v2 is the previous model, and the older `omarwalied/ai-crop-doctor-weights` is the one before that), about 199 MB: `router.pt`, 12 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
 
 Live results (measured on 3,921 untouched photos across all 12 crops, with the v9 heads on 4 December 2026; the Potato head changed on 7 December, see the next section). The upgraded heads are 83.4% correct when the app answers every photo, against 64.0% for the earlier model on the same photos. The live threshold is 0.70:
 
@@ -120,14 +120,14 @@ documents the method the head expansion follows.
 
 ### What the app does not cover
 
-The router knows 12 crops and 11 of them have a disease head in the deployed weights:
+The router knows 12 crops and all 12 have a disease head in the deployed weights:
 `config.json` lists heads for Tomato, Apple, Corn, Grape, Potato, Blueberry, Cherry, Peach,
-Raspberry, Soybean and Strawberry, and the 54 disease classes in `class_lists.json` are
-those 11 crops. Squash is one of the 12 router classes but has no head in that repo, so a
-Squash photo gets the crop name and no diagnosis. Everything outside the 12 is outside the
-model: 1,855 of the PlantWild test photos belong to 49 crops with no head at all, and a
-basil or citrus leaf is not one of the 12, so the router has to pick one of them and the
-app either answers "not sure" or names the wrong crop's disease.
+Raspberry, Soybean, Strawberry and Squash, and the 56 disease classes in `class_lists.json`
+are those 12 crops. Squash joined on 8 December 2026 with two classes, powdery mildew and
+healthy, so a Squash photo now gets a diagnosis instead of only the crop name. Everything
+outside the 12 is outside the model: 1,855 of the PlantWild test photos belong to 49 crops
+with no head at all, and a basil or citrus leaf is not one of the 12, so the router has to
+pick one of them and the app either answers "not sure" or names the wrong crop's disease.
 
 Held-out test accuracy of the earlier balanced-sampling model (before the heads upgrade):
 
@@ -168,7 +168,7 @@ differs on purpose, because PlantVillage's lab photos did not carry over to fiel
 
 | Proposal | What was built |
 |---|---|
-| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 11 disease heads (Squash has none). 54 disease classes are live; the 7 classes with under 80 training photos are candidates for "not supported". |
+| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 12 disease heads. 56 disease classes are live; the 7 classes with under 80 training photos are candidates for "not supported". |
 | Fine-tuned ResNet, EfficientNet, MobileNetV3, ConvNeXt | Milestone 2 used MobileNetV3Large (98.6% lab benchmark). The final model uses frozen CLIP, DINOv2 (with LoRA) and SigLIP encoders with a crop router and per-crop heads. |
 | Grad-CAM heatmaps in the UI | Not produced: the encoders are frozen, so there is no useful gradient path to the input. An occlusion-based heatmap is being tried as a substitute. |
 | Temperature scaling, ECE, reliability diagrams | Not done. Fixed confidence thresholds are used instead (0.35 crop, 0.70 disease). |
@@ -217,7 +217,7 @@ Project files for each milestone are in the team Google Drive folder "AI Crop Do
 | 2 | Full final run with imbalance handling (source of the earlier model) | https://www.kaggle.com/code/mohamedmohamed778/final-omar |
 | 3 | Final: Tomato head expansion | https://www.kaggle.com/code/mohamedmohamed778/final |
 
-The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 54 disease classes the live model supports.
+The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 56 disease classes the live model supports.
 
 ## Repository layout
 
@@ -332,7 +332,7 @@ at it. See [`azure/DEPLOY.md`](azure/DEPLOY.md).
 | Azure Container Apps | Live (France Central), scale to zero, 2 vCPU / 4 GiB, CPU only. About 25 to 30 s per photo when warm; the first request after idle can take a few minutes. |
 | Hugging Face Space | Not possible on the free plan: Gradio and Docker Spaces need a paid plan. |
 
-The Azure service serves the heads from `omarwalied/ai-crop-doctor-weights-v3` (54 disease classes, answer threshold 0.70; model version string `final-omar-v7-balanced_sampling`). The previous weights stay in `omarwalied/ai-crop-doctor-weights-v2`; setting the Container App's `WEIGHTS_REPO` back to `...-v2` returns the service to the model as it was before 7 December. The service downloads the weights repo when the container starts, so a change in the repo takes effect at the next restart, not immediately.
+The Azure service serves the heads from `omarwalied/ai-crop-doctor-weights-v3` (56 disease classes, answer threshold 0.70; model version string `final-omar-v7-balanced_sampling`). The previous weights stay in `omarwalied/ai-crop-doctor-weights-v2`; setting the Container App's `WEIGHTS_REPO` back to `...-v2` returns the service to the model as it was before 7 December. The service downloads the weights repo when the container starts, so a change in the repo takes effect at the next restart, not immediately.
 
 ---
 
