@@ -168,7 +168,7 @@ differs on purpose, because PlantVillage's lab photos did not carry over to fiel
 
 | Proposal | What was built |
 |---|---|
-| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 12 disease heads. 56 disease classes are live; the 7 classes with under 80 training photos are candidates for "not supported". |
+| PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 12 disease heads. 56 disease classes are live; the two beyond that pool are Squash's, added by a separate retrain on 8 December rather than drawn from PlantVillage, PlantDoc or PlantSeg. The 7 classes with under 80 training photos are candidates for "not supported". |
 | Fine-tuned ResNet, EfficientNet, MobileNetV3, ConvNeXt | Milestone 2 used MobileNetV3Large (98.6% lab benchmark). The final model uses frozen CLIP, DINOv2 (with LoRA) and SigLIP encoders with a crop router and per-crop heads. |
 | Grad-CAM heatmaps in the UI | Not produced: the encoders are frozen, so there is no useful gradient path to the input. An occlusion-based heatmap is being tried as a substitute. |
 | Temperature scaling, ECE, reliability diagrams | Not done. Fixed confidence thresholds are used instead (0.35 crop, 0.70 disease). |
@@ -192,7 +192,7 @@ CLIP-L/336 + DINOv2-L (LoRA) + SigLIP-384   frozen encoders
 crop router (12 crops)
    │
    ▼
-disease head of that crop (11 heads)
+disease head of that crop (12 heads)
    │
    ▼
 top-3 conditions with confidences, or "not sure"
@@ -349,4 +349,3 @@ The Azure service serves the heads from `omarwalied/ai-crop-doctor-weights-v3` (
   the one the deployment targets.
 
 The earlier numbers were not wrong for the model they measured. They are simply older.
-
