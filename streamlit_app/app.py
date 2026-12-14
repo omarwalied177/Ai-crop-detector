@@ -150,7 +150,7 @@ st.markdown(f'<div class="brandrow"><span class="logo">{icon("leaf",20)}</span><
             f'<span class="brand-badge">{t("hero_badge")}</span></div>'
             f'<h1 class="hero">{t("hero_title")}</h1><p class="lede">{t("hero_sub")}</p>'
             f'<div class="pills"><span class="pill">{icon("leaf")} {"١٢ محصولًا" if ar else "12 crops"}</span><span class="pill">{icon("bolt")} Instant AI Analysis</span>'
-            f'<span class="pill">{icon("flask")} Explainable (Grad-CAM planned)</span><span class="pill">{icon("globe")} English &amp; العربية</span></div>',
+            f'<span class="pill">{icon("globe")} English &amp; العربية</span></div>',
             unsafe_allow_html=True)
 
 import threading, time as _time
