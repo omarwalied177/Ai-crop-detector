@@ -318,9 +318,9 @@ python -m uvicorn azure.main:app --host 127.0.0.1 --port 8000
 Open http://127.0.0.1:8000. Without model weights the service starts in demo mode
 (deterministic dummy predictions) so the UI and the API contract can be tested.
 
-Model files are not in the repository. Download the `balsample` folder from the
-private Hugging Face repo `omarwalied/ai-crop-doctor-weights` and point `MODEL_DIR`
-at it. See [`azure/DEPLOY.md`](azure/DEPLOY.md).
+Model files are not in the repository. Download the weights from the private Hugging
+Face repo `omarwalied/ai-crop-doctor-weights-v3`, the same weights the live service
+runs, and point `MODEL_DIR` at them. See [`azure/DEPLOY.md`](azure/DEPLOY.md).
 
 ---
 

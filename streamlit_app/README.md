@@ -1,4 +1,4 @@
-# AI Crop Doctor - Streamlit app (UI demo)
+# AI Crop Doctor - Streamlit app
 
 Streamlit front end that copies the look and the EN/AR text of `web/`.
 
