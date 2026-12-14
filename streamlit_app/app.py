@@ -1,7 +1,7 @@
 """AI Crop Doctor - Streamlit front end (draft 2).
-Look and strings come from web/ (css/styles.css palette, js/i18n.js EN/AR text).
+Look and EN/AR strings are its own (app.py styles, i18n.js text).
 Predictions: FastAPI service (azure/main.py) when API_URL is set, else a labelled demo mode.
-Grad-CAM: not produced by the current model bundle, so a labelled placeholder is shown."""
+No Grad-CAM or heatmap is produced by the current model bundle, and none is shown."""
 import os, re, json, hashlib, pathlib
 import streamlit as st
 
@@ -257,7 +257,6 @@ if photo or chosen:
     with c2:
         if demo:
             st.markdown('<div class="demo">No model is connected to this draft, so no diagnosis is shown. Set API_URL to the FastAPI service to get real predictions.</div>', unsafe_allow_html=True)
-            st.markdown('<div class="card"><div class="gc" style="margin:0">Grad-CAM: not available for the current model (frozen CLIP + DINOv2 features, no CNN gradient path). No heatmap is being faked.</div></div>', unsafe_allow_html=True)
         else:
             if preds[0][1] < THRESHOLD:
                 st.markdown('<div class="unsure">Not sure, please retake this photo: one leaf, natural light, plain background.</div>', unsafe_allow_html=True)
