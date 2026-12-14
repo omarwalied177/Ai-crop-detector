@@ -13,11 +13,11 @@ model and is no longer the target.
   see below).
 - A Hugging Face read token with access to the private weights repo.
 
-### State of the EUI / Azure for Students subscription (28 November 2026)
+### State of the Azure for Students subscription (28 November 2026)
 
 | Item | Value |
 | --- | --- |
-| Subscription | Azure for Students `1debc16e-ad86-4909-a468-b3c5dabf4b5c` (tenant EUI.edu.eg) |
+| Subscription | Azure for Students. Use your own: read the id with `az account show --query id -o tsv` and select it with `az account set -s <id>`. |
 | Resource group | `rg-ai-crop-doctor`, francecentral |
 | Storage account | `aicropdoc11231221` (Standard_LRS), container `models` (holds the old bundle) |
 | Registry | `aicropdoctoracr.azurecr.io` (Basic), created, empty |
@@ -30,7 +30,7 @@ Subscription policies that shape the steps below:
   `italynorth`. `swedencentral` is rejected (`RequestDisallowedByAzure`).
 - `az acr build` fails with `TasksOperationsNotAllowed`: ACR Tasks are blocked for this
   subscription. Build locally with Docker and `az acr login -n aicropdoctoracr &&
-  docker push`, or ask EUI support to enable ACR Tasks.
+  docker push`, or ask your university's IT support to enable ACR Tasks.
 - App Service plans cannot be created in the allowed regions, so Container Apps is the
   only managed host available.
 
