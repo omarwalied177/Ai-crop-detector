@@ -13,6 +13,7 @@ st.set_page_config(page_title="AI Crop Doctor", page_icon="🌿", layout="center
 import sys
 sys.path.insert(0, str(HERE))
 from advice import advice_for, CONSULT
+from html import escape
 
 
 @st.cache_data
@@ -45,6 +46,91 @@ RECOGNIZED = []
 LABELS = ["Tomato - Early blight", "Corn - Common rust", "Potato - Late blight", "Apple - Healthy"]
 
 
+HEALTHY_AR = ["لم نرصد مرضًا في هذه الصورة. واصل فحص النباتات بانتظام، وأعد التقاط الصورة إذا استمرت الأعراض."]
+AR_ADVICE = {
+    ('squash', 'powdery mildew'): (['افحص الأوراق الناضجة بانتظام بحثًا عن بقع بيضاء تشبه المسحوق لاكتشاف المرض مبكرًا.', 'اترك مسافة كافية بين النباتات لمرور الهواء، وكافح الحشائش.', 'اختر صنفًا مقاومًا من القرع في الزراعة المقبلة إن توفر.'], 'إرشاد جامعة مينيسوتا: البياض الدقيقي في القرعيات'),
+    ('tomato', 'yellow leaf curl virus'): (['اختر للزراعة المقبلة صنف طماطم مقاومًا لفيروس تجعد الأوراق الأصفر.', 'تجنب زراعة طماطم جديدة بجوار حقول أقدم مصابة.', 'كافح الحشائش وأزل نباتات الطماطم النابتة تلقائيًا وبقايا المحصول القديم.'], 'جامعة كاليفورنيا: تجعد أوراق الطماطم الأصفر'),
+    ('tomato', 'leaf mold'): (['اسقِ عند قاعدة النبات بدلًا من تبليل الأوراق.', 'ادعم النباتات بأوتاد أو قلّمها لتحسين مرور الهواء، وهوِّ البيوت المحمية والأنفاق الزراعية.', 'أزل بقايا المحصول ونظّف الدعامات في نهاية الموسم.'], 'إرشاد جامعة مينيسوتا: العفن الورقي في الطماطم'),
+    ('tomato', 'bacterial spot'): (['ابدأ ببذور معتمدة خالية من الأمراض أو بشتلات من مورد موثوق.', 'تجنب الري بالرش والعمل بين النباتات وهي مبتلة.', 'أزل بقايا المحصول بعد الحصاد ونظّف أدوات التقليم.'], 'إرشاد جامعة مينيسوتا: التبقع البكتيري في الطماطم والفلفل'),
+    ('tomato', 'septoria leaf spot'): (['غطِّ التربة تحت النباتات لتقليل تناثرها على الأوراق.', 'اسقِ عند قاعدة النبات واستخدم أوتادًا أو أقفاص دعم لتجف الأوراق بسرعة أكبر.'], 'إرشاد جامعة مينيسوتا: أمراض تبقع أوراق الطماطم'),
+    ('tomato', 'mosaic virus'): (['أزل النباتات المصابة فور تأكيد التشخيص.', 'اختر أصناف طماطم مقاومة إن توفرت، واستخدم بذورًا خالية من الفيروس.'], 'إرشاد جامعة ولاية يوتا: فيروسا موزاييك الطماطم والتبغ'),
+    ('corn', 'northern leaf blight'): (['اختر هجين ذرة مقاومًا في الزراعة المقبلة.', 'ازرع محصولًا آخر بدلًا من الذرة في الدورة التالية حيثما أمكن، للحد من بقاء المرض في بقايا الذرة المصابة.'], 'إرشاد جامعة مينيسوتا: اللفحة الشمالية لأوراق الذرة'),
+    ('corn', 'smut'): (['اختر هجين ذرة مقاومًا للتفحم الشائع، وبدّل المحاصيل حيثما أمكن.', 'حافظ على خصوبة التربة المتوازنة وتجنب الإفراط في التسميد النيتروجيني.'], 'إرشاد جامعة مينيسوتا: التفحم الشائع في الذرة'),
+    ('apple', 'black rot'): (['قلّم الأغصان الميتة أو المصابة في طقس جاف.', 'أخرج الأجزاء المصابة من البستان بدلًا من إضافتها إلى السماد العضوي في الموقع.'], 'إرشاد جامعة مينيسوتا: العفن الأسود في التفاح'),
+    ('apple', 'mosaic virus'): (['ابدأ بأصول وشتلات معتمدة ومختبرة للتأكد من خلوها من الفيروسات.', 'استخدم مواد نباتية مختبرة عند التطعيم بالبرعم أو بالقلم، لأن المواد المصابة تنقل الفيروس.'], 'دليل شمال غرب المحيط الهادئ: موزاييك التفاح'),
+    ('peach', 'brown rot'): (['أزل الثمار المتحجرة والأجزاء المصابة بسرعة.', 'قلّم الأشجار لتحسين التهوية واستخدم ريًا لا يبلل الأزهار والثمار.'], 'جامعة كاليفورنيا: العفن البني في الفاكهة ذات النواة الحجرية'),
+    ('peach', 'scab'): (['استخدم الري بالتنقيط حيثما أمكن لتجنب تبليل الأوراق.', 'قلّم الأشجار ووجّه نموها ليدخل الضوء ويمر الهواء بين الأغصان.'], 'جامعة كاليفورنيا: جرب اللوز والفاكهة ذات النواة الحجرية'),
+    ('grape', 'leafroll disease'): (['استخدم شتلات عنب معتمدة خالية من الفيروسات عند إنشاء زراعة جديدة.', 'افحص الكرم بانتظام وتحقق من حالة الكروم المشتبه بها قبل إزالة ما تأكدت إصابته.', 'اسأل مرشدًا محليًا عن مراقبة البق الدقيقي والحشرات القشرية ومكافحتها.'], 'إرشاد جامعة ماساتشوستس: التفاف أوراق العنب'),
+    ('strawberry', 'anthracnose'): (['افحص النباتات في الطقس الدافئ الرطب، حين يزداد احتمال انتشار الأنثراكنوز.', 'حسّن مرور الهواء وتجنب الإفراط في الري بالرش.'], 'إرشاد جامعة ولاية كارولاينا الشمالية: أنثراكنوز الفراولة'),
+    ('raspberry', 'fire blight'): (['ابدأ بشتلات معتمدة خالية من الأمراض من مشتل موثوق.', 'أزل القصبات التي تأكدت إصابتها في طقس جاف وطهّر أدوات التقليم بين كل قطعتين.'], 'إرشاد جامعة ولاية ميشيغان: اللفحة النارية في توت العليق والتوت الأسود'),
+    ('raspberry', 'gray mold'): (['قلّم القصبات وثبّتها على دعامات لفتح قلب النبات ومساعدته على الجفاف.', 'اقطف الثمار الناضجة بانتظام وتعامل معها برفق لتجنب الكدمات.'], 'جامعة كاليفورنيا: عفن البوتريتس في توت العليق وأقاربه'),
+    ('blueberry', 'anthracnose'): (['قلّم الشجيرات واترك مسافات بينها لتقليل التزاحم وتجف بسرعة أكبر.', 'استخدم الري بالتنقيط حيثما أمكن حتى تبقى الشجيرات جافة.'], 'إرشاد جامعة ولاية كارولاينا الشمالية: أنثراكنوز ثمار التوت الأزرق'),
+    ('blueberry', 'botrytis blight'): (['قلّم الشجيرات واترك مسافات بينها لتحسين التهوية.', 'تجنب الري بالرش والإفراط في التسميد النيتروجيني.'], 'جامعة كنتاكي: لفحة البوتريتس في التوت الأزرق'),
+    ('blueberry', 'mummy berry'): (['ابحث بعد الحصاد عن الثمار المنكمشة تحت الشجيرات وبين الصفوف.', 'اجمع الثمار المتحجرة المتساقطة وأزلها قبل موسم النمو المقبل.', 'اختر أصنافًا مقاومة عند غرس الشجيرات أو استبدالها.'], 'إرشاد جامعة ولاية أوريغون: مرض تحجّر ثمار التوت الأزرق'),
+    ('blueberry', 'rust'): (['قلّم الشجيرات وخفّف كثافتها لتحسين التهوية.', 'اختر أصنافًا مقاومة لصدأ أوراق التوت الأزرق عند إعادة الزراعة.'], 'جامعة كنتاكي: صدأ أوراق التوت الأزرق'),
+    ('blueberry', 'scorch'): (['ازرع شتلات توت أزرق معتمدة خالية من الفيروسات.', 'افحص الشجيرات المشتبه بإصابتها قبل إزالتها. قد تكون الشجيرات القريبة مصابة حتى إن لم تظهر عليها أعراض.'], 'إرشاد جامعة ماساتشوستس: فيروس لفحة التوت الأزرق'),
+    ('soybean', 'brown spot'): (['ناوب فول الصويا مع محصول غير عائل، مثل الذرة أو الحبوب الصغيرة، لتقليل بقاء المرض.', 'حيثما تسمح ممارسات حفظ التربة، اخلط بقايا المحصول المصابة بالتربة لتقليل بقاء المرض.'], 'شبكة حماية المحاصيل: التبقع البني في فول الصويا'),
+    ('soybean', 'downy mildew'): (['اختر أصناف فول صويا مقاومة للبياض الزغبي.', 'ناوب فول الصويا مع محصول من خارج مجموعة الفاصوليا لمدة سنة واحدة على الأقل بعد الإصابة.'], 'إرشاد جامعة مينيسوتا: البياض الزغبي في فول الصويا'),
+    ('soybean', 'mosaic'): (['ازرع بذور فول صويا عالية الجودة وخالية من الأمراض.', 'اختر صنفًا مقاومًا لفيروس موزاييك فول الصويا إن توفر.'], 'إرشاد جامعة ولاية كارولاينا الشمالية: فيروس موزاييك فول الصويا'),
+    ('apple', 'rust'): (['اختر أصناف تفاح مقاومة للصدأ عند زراعة أشجار جديدة.', 'تجنب زراعة أصناف التفاح الحساسة قرب العرعر أو الأرز الأحمر الشرقي، فهذه النباتات قد تكون عوائل لفطريات الصدأ.'], 'إرشاد جامعة مينيسوتا: صدأ التفاح والأمراض المرتبطة به'),
+    ('cherry', 'leaf spot'): (['اجمع أوراق الكرز المتساقطة لتقليل كمية الفطر التي تبقى للموسم المقبل.', 'إذا فقدت الشجرة معظم أوراقها مبكرًا بصورة متكررة، فاسأل مرشدًا محليًا عن خيارات الحماية.'], 'إرشاد جامعة مينيسوتا: تبقع أوراق الكرز'),
+    ('grape', 'leaf spot'): (['قلّم النمو المتزاحم أو خفّف كثافته لتجف الأوراق بسرعة أكبر.', 'كافح الحشائش حول الكروم لتحسين مرور الهواء.'], 'جامعة كنتاكي: تبقعات أوراق العنب'),
+    ('raspberry', 'leaf spot'): (['حافظ على صفوف ضيقة وخفّف كثافة النباتات المتزاحمة لتحسين التهوية.', 'أزل القصبات التي انتهت من الإثمار بعد الحصاد للحد من بقاء الفطر حتى الموسم المقبل.'], 'إرشاد جامعة مينيسوتا: تبقع أوراق توت العليق'),
+    ('raspberry', 'yellow rust'): (['قلّم القصبات أو ثبّتها على دعامات وكافح الحشائش لتحسين مرور الهواء بين النباتات.', 'أزل القصبات التي انتهت من الإثمار بعد الحصاد وانقل بقايا النباتات بعيدًا عن الحقل.'], 'جامعة كاليفورنيا: الصدأ الأصفر في توت العليق الأحمر'),
+    ('soybean', 'rust'): (['افحص الحقول بانتظام طوال موسم النمو بحثًا عن علامات الصدأ.', 'تابع التنبيهات المحلية عن المرض أو اسأل مرشدًا قبل أن تقرر إن كان النبات يحتاج إلى معالجة.'], 'إرشاد جامعة ولاية كارولاينا الشمالية: الصدأ الآسيوي لفول الصويا'),
+    ('tomato', 'late blight'): (['تنتشر اللفحة المتأخرة سريعًا في الطقس البارد الرطب؛ افحص النباتات كثيرًا وأزل الأوراق المصابة.', 'اسقِ عند قاعدة النبات بالتنقيط أو بخرطوم نضّاح، بدلًا من الري فوق الأوراق.', 'تتوفر أصناف مقاومة للموسم المقبل، لكنها قد تظهر عليها أعراض في طقس ملائم جدًا للمرض.'], 'إرشاد جامعة مينيسوتا: اللفحة المتأخرة في الطماطم والبطاطس'),
+    ('potato', 'late blight'): (['تنتشر اللفحة المتأخرة سريعًا في الطقس البارد الرطب؛ افحص الحقل بانتظام، وخصوصًا في الصباح الباكر.', 'أزل النباتات المصابة ونباتات البطاطس النابتة تلقائيًا وتخلّص منها بعيدًا عن الحقل.', 'اسأل مختصًا محليًا عن الوقاية في الوقت المناسب، فالتوقيت مهم.'], 'إرشاد جامعة مينيسوتا: اللفحة المتأخرة في الطماطم والبطاطس'),
+    ('tomato', 'early blight'): (['يبقى الممرض في بقايا النباتات المصابة وفي التربة؛ أزل بقايا المحصول وناوب بعيدًا عن الطماطم والبطاطس لمدة سنتين على الأقل.', 'اسقِ عند قاعدة النبات بالتنقيط أو بخرطوم نضّاح، واترك مسافات أو استخدم أوتادًا لتحسين التهوية.', 'كافح الحشائش الباذنجانية والنباتات النابتة تلقائيًا، فقد تحمل المرض.'], 'إرشاد جامعة مينيسوتا: اللفحة المبكرة في الطماطم والبطاطس'),
+    ('potato', 'early blight'): (['يبقى الممرض في بقايا النباتات المصابة وفي التربة؛ أزل بقايا المحصول وناوب بعيدًا عن الطماطم والبطاطس لمدة سنتين على الأقل.', 'اسقِ عند قاعدة النبات بالتنقيط أو بخرطوم نضّاح، واترك مسافات أو استخدم أوتادًا لتحسين التهوية.', 'كافح الحشائش الباذنجانية والنباتات النابتة تلقائيًا، فقد تحمل المرض.'], 'إرشاد جامعة مينيسوتا: اللفحة المبكرة في الطماطم والبطاطس'),
+    ('apple', 'apple scab'): (['اجمع الأوراق المصابة المتساقطة وتخلّص منها لتقليل الأبواغ في الموسم التالي.', 'قلّم الأشجار واترك مسافات لتحسين مرور الهواء حتى تجف الأوراق أسرع.', 'تتوفر أصناف تفاح مقاومة للجرب عند إعادة الزراعة.'], 'شبكة الإرشاد الزراعي: جرب التفاح'),
+    ('corn', 'gray leaf spot'): (['يبقى الممرض في بقايا المحصول؛ تساعد المناوبة والحراثة حيثما تناسب التربة على تقليل الأبواغ.', 'اختر هجينًا مقاومًا للزراعة المقبلة.'], 'إرشاد جامعة مينيسوتا: التبقع الرمادي لأوراق الذرة'),
+    ('corn', 'common rust'): (['أفضل طريقة للحد من المرض هي زراعة هجين مقاوم.', 'افحص الحقول واسأل مختصًا عن الحاجة إلى المعالجة، فهي تعتمد على موعد ظهور الصدأ وشدته.'], 'إرشاد جامعة مينيسوتا: الصدأ الشائع في الذرة'),
+    ('grape', 'black rot'): (['أزل حبات العنب المصابة والمتحجرة من الكروم ومن الأرض؛ فهذه الخطوة لها الأثر الأكبر.', 'قلّم المحاليق والقصبات المصابة خلال فترة السكون.', 'أزل أولى الأوراق المصابة عند ظهورها في الربيع.'], 'إرشاد جامعة ولاية أوهايو: العفن الأسود في العنب'),
+    ('grape', 'downy mildew'): (['يبقى الممرض في الأوراق المتساقطة خلال الشتاء؛ أزل الأوراق المتراكمة.', 'يزيد المطر والري خطر التفشي؛ تجنب الري المتكرر بالرش وحافظ على تهوية الكروم.'], 'جامعة كاليفورنيا: البياض الزغبي في العنب'),
+    ('peach', 'leaf curl'): (['عادةً ما يُحدّ من تجعد أوراق الخوخ بمعالجة في فترة السكون قبل انتفاخ البراعم، لا بعد ظهور الأعراض؛ وقد تتطلب السنوات الممطرة متابعة إضافية.', 'اسأل مختصًا محليًا عما يُسمح باستخدامه وعن التوقيت المناسب لمنطقتك.'], 'جامعة كاليفورنيا: تجعد أوراق الخوخ'),
+    ('cherry', 'powdery mildew'): (['تعتمد المكافحة غالبًا على توقيت المعالجة في مراحل محددة من النمو، مثل أواخر السكون.', 'اسأل مختصًا محليًا عن المعالجة المعتمدة في منطقتك وتوقيتها.'], 'جامعة كاليفورنيا: البياض الدقيقي في الكرز'),
+    ('strawberry', 'leaf scorch'): (['اترك مسافات لمرور الهواء وقلّل مدة ابتلال الأوراق؛ الري بالتنقيط أفضل من الرش.', 'أزل الأوراق القديمة وبقايا المحصول بعد الحصاد أو عند تجديد الزراعة.', 'قد تتوفر أصناف مقاومة.'], 'إرشاد جامعة ولاية كارولاينا الشمالية: لفحة أوراق الفراولة'),
+    ('soybean', 'frog eye leaf spot'): (['يبقى الفطر في بقايا المحصول؛ يساعد خلط البقايا بالتربة على تحللها سريعًا وتقليل الأبواغ في الموسم المقبل.', 'افحص الحقل بانتظام؛ تعتمد جدوى المعالجة على شدة المرض.'], 'إرشاد جامعة نبراسكا: تبقع عين الضفدع واللفحة البكتيرية'),
+    ('soybean', 'bacterial blight'): (['تبقى البكتيريا في بقايا المحصول؛ يساعد خلطها بالتربة وتدوير المحاصيل على الحد من بقائها.', 'استخدم أصنافًا مقاومة في الحقول التي سبق أن ظهرت فيها اللفحة البكتيرية.'], 'إرشاد جامعة نبراسكا: تبقع عين الضفدع واللفحة البكتيرية'),
+}
+
+CONSULT_AR = ("هذه معلومات عامة وليست توصية علاجية. استشر مهندسًا زراعيًا محليًا أو جهة الإرشاد الزراعي "
+              "لتأكيد التشخيص وأي علاج قبل الرش. تختلف قواعد المبيدات والمنتجات المعتمدة من بلد إلى آخر.")
+
+
+AR_ALIASES = {
+    "cercospora leaf spot gray leaf spot": "gray leaf spot", "frogeye leaf spot": "frog eye leaf spot",
+    "tomato yellow leaf curl virus": "yellow leaf curl virus", "tomato mosaic virus": "mosaic virus", "cedar apple rust": "rust",
+}
+
+
+def arabic_label_parts(label):
+    crop, _, condition = (label or "").lower().partition("___")
+    crop = crop.split("(", 1)[0].strip(" _")
+    condition = re.sub(r"[^a-z0-9]+", " ", condition).strip()
+    condition = AR_ALIASES.get(condition, condition)
+    if crop == "blueberry" and condition == "botrytis":
+        condition = "botrytis blight"
+    return crop, condition
+
+
+def arabic_advice_card(label):
+    lookup_key = arabic_label_parts(label)
+    english = advice_for(label)
+    if english is None and lookup_key in AR_ADVICE:
+        english = advice_for("___".join(lookup_key))
+    html = f'<div class="adv" lang="ar" dir="rtl"><div class="adv-h"><span class="ic">{icon("leaf",18)}</span>ما يمكنك فعله</div>'
+    if english and not english[2]:
+        html += '<ul>' + ''.join(f'<li>{escape(x)}</li>' for x in HEALTHY_AR) + '</ul>'
+    elif english and lookup_key in AR_ADVICE:
+        bullets, title = AR_ADVICE[lookup_key]
+        html += '<ul>' + ''.join(f'<li>{escape(x)}</li>' for x in bullets) + '</ul>'
+        html += f'<div class="adv-src">المصدر: <a href="{escape(english[2], quote=True)}" target="_blank" rel="noopener noreferrer">{escape(title)}</a></div>'
+    else:
+        html += '<p>لا توجد نصائح موثقة بهذه اللغة لهذه الحالة حتى الآن.</p>'
+    return html + f'<div class="consult">&#9888; {CONSULT_AR}</div></div>'
+
+
 def icon(name, size=18):
     P = {
      "leaf": '<path d="M9 23c0-10 6-15 16-15 0 11-6 16-16 16m0 0 9-9"/>',
@@ -61,6 +147,10 @@ top = st.columns([6, 2, 2])
 ar = top[1].toggle("العربية", value=False)
 dark = top[2].toggle("داكن" if ar else "Dark", value=False)
 L = T["ar" if ar else "en"]
+def ui(en, ar_text):
+    return ar_text if ar else en
+
+
 def t(k, **kw):
     v = L.get(k) or T["en"].get(k, k)
     return v.replace("{mb}", str(kw.get("mb", 10)))
@@ -130,6 +220,9 @@ h3.sec{{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;font-weight:7
 .adv ul{{list-style:none;margin:0 0 12px;padding:0}}
 .adv li{{position:relative;padding:8px 0 8px 30px;border-bottom:1px solid var(--line);color:var(--ink);font-size:.95rem;line-height:1.5}}
 .adv li:last-child{{border-bottom:none}}
+.adv[dir="rtl"]{{border-left:1.5px solid var(--line);border-right:6px solid var(--leaf)}}
+.adv[dir="rtl"] li{{padding:8px 30px 8px 0}}
+.adv[dir="rtl"] li::before{{left:auto;right:0}}
 .adv li::before{{content:"\\2713";position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:var(--leaf);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}}
 .adv-src{{display:inline-block;background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.78rem;margin-bottom:10px}}
 .adv-src a{{color:var(--leaf-deep);font-weight:600;text-decoration:none}}
@@ -149,8 +242,8 @@ h3.sec{{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;font-weight:7
 st.markdown(f'<div class="brandrow"><span class="logo">{icon("leaf",20)}</span><span class="brand-name">{t("app_name")}</span>'
             f'<span class="brand-badge">{t("hero_badge")}</span></div>'
             f'<h1 class="hero">{t("hero_title")}</h1><p class="lede">{t("hero_sub")}</p>'
-            f'<div class="pills"><span class="pill">{icon("leaf")} {"١٢ محصولًا" if ar else "12 crops"}</span><span class="pill">{icon("bolt")} Instant AI Analysis</span>'
-            f'<span class="pill">{icon("globe")} English &amp; العربية</span></div>',
+            f'<div class="pills"><span class="pill">{icon("leaf")} {"١٢ محصولًا" if ar else "12 crops"}</span><span class="pill">{icon("bolt")} {ui("Instant AI Analysis", "تحليل فوري بالذكاء الاصطناعي")}</span>'
+            f'<span class="pill">{icon("globe")} {ui("English &amp; العربية", "العربية والإنجليزية")}</span></div>',
             unsafe_allow_html=True)
 
 import threading, time as _time
@@ -170,10 +263,10 @@ def _call_api_raw(data: bytes, name: str):
 
 def _progress_html(el):
     pct = min(95, 95 * (1 - 2.718 ** (-el / 22)))
-    if el < 4: msg, cur = "Uploading your photo...", 0
-    elif el < 25: msg, cur = "Analysing the leaf...", 1
-    else: msg, cur = "The model server was asleep and is waking up. This can take a few minutes. Please keep this page open.", 1
-    st_ = "".join(f'<span class="{"on" if i <= cur else ""}">{n}</span>' for i, n in enumerate(["1. Upload", "2. Analyse", "3. Result"]))
+    if el < 4: msg, cur = ui("Uploading your photo...", "جارٍ رفع الصورة…"), 0
+    elif el < 25: msg, cur = ui("Analysing the leaf...", "جارٍ تحليل الورقة…"), 1
+    else: msg, cur = ui("The model server was asleep and is waking up. This can take a few minutes. Please keep this page open.", "جارٍ تشغيل خادم النموذج. قد يستغرق ذلك بضع دقائق. يُرجى إبقاء الصفحة مفتوحة."), 1
+    st_ = "".join(f'<span class="{"on" if i <= cur else ""}">{n}</span>' for i, n in enumerate(ui(["1. Upload", "2. Analyse", "3. Result"], ["١. رفع الصورة", "٢. التحليل", "٣. النتيجة"])))
     return (f'<div class="prog"><div class="prog-t">{icon("leaf",22)} {msg}</div>'
             f'<div class="prog-bar"><div style="width:{pct:.0f}%"></div></div>'
             f'<div class="prog-s">{st_}</div></div>')
@@ -205,7 +298,7 @@ def predict(data: bytes, name: str):
 steps_ph = st.empty()
 dz_ph = st.empty()
 st.session_state.setdefault("upk", 0)
-photo = st.file_uploader("photo", type=["jpg", "jpeg", "png", "webp"], label_visibility="collapsed", key=f"up_{st.session_state['upk']}")
+photo = st.file_uploader(ui("photo", "صورة"), type=["jpg", "jpeg", "png", "webp"], label_visibility="collapsed", key=f"up_{st.session_state['upk']}")
 if photo:
     # photo is loaded: hide the upload box; only a Cancel button is offered
     st.markdown('<style>[data-testid="stFileUploader"]{display:none}</style>', unsafe_allow_html=True)
@@ -213,22 +306,22 @@ else:
     dz_ph.markdown(f'<div class="dz-top"><div class="dz-icon">{icon("leaf",34)}</div><p class="dz-title">{t("dz_title")}</p></div>'
                    f'<p class="dz-hint">{t("dz_hint", mb=10)}</p>', unsafe_allow_html=True)
 
-@st.dialog("Remove this photo?")
+@st.dialog(ui("Remove this photo?", "هل تريد إزالة هذه الصورة؟"))
 def confirm_remove(next_sample=None):
-    st.write("You are about to remove the photo you uploaded." + (" The sample photo will be analysed instead." if next_sample else " You can upload another one afterwards."))
+    st.write(ui("You are about to remove the photo you uploaded.", "أنت على وشك إزالة الصورة التي رفعتها.") + (ui(" The sample photo will be analysed instead.", " سيُحلّل التطبيق الصورة النموذجية بدلًا منها.") if next_sample else ui(" You can upload another one afterwards.", " يمكنك رفع صورة أخرى بعد ذلك.")))
     c_yes, c_no = st.columns(2)
-    if c_yes.button("Yes, remove it", use_container_width=True, key="dlg_yes"):
+    if c_yes.button(ui("Yes, remove it", "نعم، أزل الصورة"), use_container_width=True, key="dlg_yes"):
         st.session_state["upk"] += 1
         st.session_state.pop("sample", None)
         if next_sample:
             st.session_state["sample"] = next_sample
             st.session_state["scroll_up"] = True
         st.rerun()
-    if c_no.button("Keep it", use_container_width=True, key="dlg_no"):
+    if c_no.button(ui("Keep it", "احتفظ بالصورة"), use_container_width=True, key="dlg_no"):
         st.rerun()
 
 if photo:
-    if st.button("Cancel photo", key="cancel_photo", use_container_width=True):
+    if st.button(ui("Cancel photo", "إلغاء الصورة"), key="cancel_photo", use_container_width=True):
         confirm_remove()
 cur = 3 if (photo or st.session_state.get("sample")) else 1
 steps = "".join(f'<span class="step {"cur" if i == cur else ""}"><span class="dot">{i}</span>{t(k)}</span>'
@@ -256,35 +349,38 @@ if photo or chosen:
     preds, demo = predict(data, photo.name if photo else chosen + ".jpg")
     with c2:
         if demo:
-            st.markdown('<div class="demo">No model is connected to this draft, so no diagnosis is shown. Set API_URL to the FastAPI service to get real predictions.</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="demo">{ui("No model is connected to this draft, so no diagnosis is shown. Set API_URL to the FastAPI service to get real predictions.", "هذه النسخة غير متصلة بالنموذج، لذلك لا يمكن عرض تشخيص.")}</div>', unsafe_allow_html=True)
         else:
             if preds[0][1] < THRESHOLD:
-                st.markdown('<div class="unsure">Not sure, please retake this photo: one leaf, natural light, plain background.</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="unsure">{ui("Not sure, please retake this photo: one leaf, natural light, plain background.", "النتيجة غير مؤكدة. أعد التصوير لورقة واحدة في ضوء طبيعي وعلى خلفية بسيطة.")}</div>', unsafe_allow_html=True)
             else:
                 name = preds[0][0].replace("___", " - ").replace("_", " ")
                 st.markdown(f'<div class="card"><div class="res-title">{name}</div></div>', unsafe_allow_html=True)
             if preds[0][1] >= THRESHOLD:
-                adv = advice_for(preds[0][0])
-                if adv:
-                    bullets, src_name, src_url = adv
-                    ah = f'<div class="adv"><div class="adv-h"><span class="ic">{icon("leaf",18)}</span>What you can do</div><ul>' + "".join(f"<li>{b}</li>" for b in bullets) + "</ul>"
-                    if src_url:
-                        ah += f'<div class="adv-src">Source: <a href="{src_url}" target="_blank">{src_name}</a></div>'
-                    ah += f'<div class="consult">&#9888; {CONSULT}</div></div>'
-                    st.markdown(ah, unsafe_allow_html=True)
+                if ar:
+                    st.markdown(arabic_advice_card(preds[0][0]), unsafe_allow_html=True)
                 else:
-                    st.markdown(f'<div class="adv"><div class="adv-h"><span class="ic">{icon("leaf",18)}</span>What you can do</div>No sourced advice is listed yet for this condition.<div class="consult" style="margin-top:10px">&#9888; {CONSULT}</div></div>', unsafe_allow_html=True)
+                    adv = advice_for(preds[0][0])
+                    if adv:
+                        bullets, src_name, src_url = adv
+                        ah = f'<div class="adv"><div class="adv-h"><span class="ic">{icon("leaf",18)}</span>What you can do</div><ul>' + "".join(f"<li>{b}</li>" for b in bullets) + "</ul>"
+                        if src_url:
+                            ah += f'<div class="adv-src">Source: <a href="{src_url}" target="_blank">{src_name}</a></div>'
+                        ah += f'<div class="consult">&#9888; {CONSULT}</div></div>'
+                        st.markdown(ah, unsafe_allow_html=True)
+                    else:
+                        st.markdown(f'<div class="adv"><div class="adv-h"><span class="ic">{icon("leaf",18)}</span>What you can do</div>No sourced advice is listed yet for this condition.<div class="consult" style="margin-top:10px">&#9888; {CONSULT}</div></div>', unsafe_allow_html=True)
 
-st.markdown(f'<h3 class="sec">{icon("image",22)} Try a sample photo</h3>'
-            '<div class="notes"><div>&#9888; The model can make mistakes. Do not rely on a single result.</div>'
-            '<div>&#10003; Lab images are preferred: one leaf, natural light, plain background.</div></div>', unsafe_allow_html=True)
+st.markdown(f'<h3 class="sec">{icon("image",22)} {ui("Try a sample photo", "جرّب صورة نموذجية")}</h3>'
+            f'<div class="notes"><div>&#9888; {ui("The model can make mistakes. Do not rely on a single result.", "قد يخطئ النموذج. لا تعتمد على نتيجة واحدة.")}</div>'
+            f'<div>&#10003; {ui("Lab images are preferred: one leaf, natural light, plain background.", "لأفضل نتيجة، صوّر ورقة واحدة في ضوء طبيعي وعلى خلفية بسيطة.")}</div></div>', unsafe_allow_html=True)
 cols = st.columns(6)
 for i, (k, m) in enumerate(SAMPLES.items()):
     name = m["label"].replace("___", " - ").replace("_", " ").replace("(maize)", "").replace("  ", " ").strip()
     with cols[i % 6]:
         with st.container(key="th_" + k):
             st.image(load_sample(k), use_container_width=True)
-        if st.button(name, key="s_" + k, use_container_width=True, help="True label: " + m["label"].replace("___", " - ").replace("_", " ")):
+        if st.button(name, key="s_" + k, use_container_width=True, help=("التصنيف المرجعي: " + name) if ar else "True label: " + m["label"].replace("___", " - ").replace("_", " ")):
             if photo:
                 confirm_remove(k)
             else:
@@ -310,6 +406,6 @@ st.markdown(f'<h3 class="sec">{t("how_title")}</h3><div class="grid">'
 chips = "".join(f'<div style="margin-top:10px"><b>{c}</b><div class="cls">' + "".join(f'<span class="chip">{d}</span>' for d in ds) + '</div></div>' for c, ds in DIAGNOSED.items())
 rec = "".join(f'<span class="chip muted">{c}</span>' for c in RECOGNIZED)
 rec_block = f'<div style="margin-top:14px"><b>Crop recognized, no disease head</b><div class="cls">{rec}</div></div>' if RECOGNIZED else ""
-st.markdown('<h3 class="sec">Supported classes</h3><div class="card">The model covers 12 crops and 56 disease classes. Conditions per crop:'
+st.markdown(f'<h3 class="sec">{ui("Supported classes", "الحالات المدعومة")}</h3><div class="card">{ui("The model covers 12 crops and 56 disease classes. Conditions per crop:", "يغطي النموذج ١٢ محصولًا و٥٦ حالة. الحالات حسب المحصول:")}'
             f'{chips}{rec_block}'
-            '<p style="color:var(--muted);font-size:.8rem;margin-top:12px">Source: class list of the deployed final model (12 crops, 12 disease heads, 56 classes). Weak classes with few training photos may show a low-confidence warning.</p></div>', unsafe_allow_html=True)
+            f'<p style="color:var(--muted);font-size:.8rem;margin-top:12px">{ui("Source: class list of the deployed final model (12 crops, 12 disease heads, 56 classes). Weak classes with few training photos may show a low-confidence warning.", "المصدر: قائمة فئات النموذج النهائي المنشور (١٢ محصولًا و١٢ مصنفًا للأمراض و٥٦ حالة). قد يظهر تنبيه بانخفاض الثقة في الحالات التي لها صور تدريب قليلة.")}</p></div>', unsafe_allow_html=True)
