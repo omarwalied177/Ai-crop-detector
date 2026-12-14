@@ -31,13 +31,11 @@ Team 36, DEPI AI & Data Science graduation project. Each member owned one projec
 
 https://ai-crop-doctor-omar.streamlit.app/ (the first request after idle can take a few minutes).
 
-Screenshots of the live app:
-
-![Home screen of the live app](docs/screenshots/app-home.svg)
+Screenshot of the live app:
 
 ![Result for a tomato late blight sample photo, with treatment steps](docs/screenshots/app-result.svg)
 
-![Not sure state: the app asks for a better photo instead of guessing](docs/screenshots/app-not-sure.svg)
+The home and "not sure" screenshots in `docs/screenshots/` were captured on 3 December and no longer match the app, so they are not shown here.
 
 ---
 
@@ -51,7 +49,7 @@ Screenshots of the live app:
 | Class balance | Sampling balanced by class, source and image group (the `balsample` variant). |
 | Weights | Private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v3` (v2 is the previous model, and the older `omarwalied/ai-crop-doctor-weights` is the one before that), about 199 MB: `router.pt`, 12 head checkpoints, `dinov2_lora_state.pt`, `config.json`, `class_lists.json`. |
 
-Live results (measured on 3,921 untouched photos across all 12 crops, with the v9 heads on 4 December 2026; the Potato head changed on 7 December, see the next section). The upgraded heads are 83.4% correct when the app answers every photo, against 64.0% for the earlier model on the same photos. The live threshold is 0.70:
+Development-set results (measured on 3,921 untouched photos across all 12 crops, with the v9 heads on 4 December 2026; the Potato head changed on 7 December, see the next section). The upgraded heads are 83.4% correct when the app answers every photo, against 64.0% for the earlier model on the same photos. The live threshold is 0.70:
 
 | Answer threshold | Photos answered | Correct when answered |
 |---|---|---|
@@ -60,7 +58,7 @@ Live results (measured on 3,921 untouched photos across all 12 crops, with the v
 | 0.80 | 68.5% | 93.2% |
 | 0.90 | 52.7% | 95.1% |
 
-The honest claim is 91.1% correct on the 77.4% of photos the app answers, and "Not sure" on the other 22.6%. It is not 91% on every photo: answering all of them, the heads are 83.4% correct. Tomato is the weakest crop (81.0% correct at 0.70 on 536 answered photos). On the 2,848 photos of diseases the earlier model already knew, the upgraded heads score 88.1% against 86.5%. Held-out scores for the new tomato head: PlantWild 67.7%, PlantDoc 70.4%, PlantSeg 90.2%; potato: 83.3%, 45.5%, 74.2%. The live API was also checked after the upgrade on 5 sample photos (tomato late blight, tomato early blight, tomato healthy, corn common rust, grape black rot), all correct.
+The honest claim is 91.1% correct on the 77.4% of photos the app answers, and "Not sure" on the other 22.6%. It is not 91% on every photo: answering all of them, the heads are 83.4% correct. On this development set Tomato holds the most errors (81.0% correct at 0.70 on 536 answered photos). On the 2,848 photos of diseases the earlier model already knew, the upgraded heads score 88.1% against 86.5%. A held-out field evaluation on PlantWild was completed on 8 December 2026; the numbers and the per-class detail are in [`reports/final_model_results.md`](reports/final_model_results.md). Held-out scores for the new tomato head: PlantWild 67.7%, PlantDoc 70.4%, PlantSeg 90.2%; potato: 83.3%, 45.5%, 74.2%. The live API was also checked after the upgrade on 5 sample photos (tomato late blight, tomato early blight, tomato healthy, corn common rust, grape black rot), all correct.
 
 ### Potato heads (live since 7 December 2026)
 
@@ -170,7 +168,7 @@ differs on purpose, because PlantVillage's lab photos did not carry over to fiel
 |---|---|
 | PlantVillage only, 38 classes, 14 crops | PlantVillage plus PlantDoc and PlantSeg for training and testing (PlantWild as an exploratory benchmark in earlier runs): 53 crop+disease classes across 12 crops, 12 disease heads. 56 disease classes are live; the two beyond that pool are Squash's, added by a separate retrain on 8 December rather than drawn from PlantVillage, PlantDoc or PlantSeg. The 7 classes with under 80 training photos are candidates for "not supported". |
 | Fine-tuned ResNet, EfficientNet, MobileNetV3, ConvNeXt | Milestone 2 used MobileNetV3Large (98.6% lab benchmark). The final model uses frozen CLIP, DINOv2 (with LoRA) and SigLIP encoders with a crop router and per-crop heads. |
-| Grad-CAM heatmaps in the UI | Not produced: the encoders are frozen, so there is no useful gradient path to the input. An occlusion-based heatmap is being tried as a substitute. |
+| Grad-CAM heatmaps in the UI | Not produced: the encoders are frozen, so there is no useful gradient path to the input. An occlusion-heatmap notebook cell was written as a possible substitute; it has not been run, measured, or connected to the app. |
 | Temperature scaling, ECE, reliability diagrams | Not done. Fixed confidence thresholds are used instead (0.35 crop, 0.70 disease). |
 | ONNX export, INT8 quantization, CPU benchmark | Not done. The service runs the PyTorch model on CPU. |
 | Azure ML registry plus Container Apps | Azure Container Apps only. Weights are kept in a private Hugging Face repo. |
@@ -195,7 +193,7 @@ crop router (12 crops)
 disease head of that crop (12 heads)
    │
    ▼
-top-3 conditions with confidences, or "not sure"
+most likely condition, or "not sure" (the API returns the top three ranked)
 ```
 
 - Crop confidence below 0.35: the photo is reported as not diagnosed instead of
@@ -223,33 +221,26 @@ The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 
 
 ```
 .
-├── .github/workflows/ci.yml   CI: compile the API, run the health probe in demo mode
-├── azure/                     FastAPI service and Azure deployment files
+├── .github/workflows/         ci.yml (compile the API, run the health probe)
+├── azure/                     the FastAPI service that is deployed
 │   ├── main.py                API: /api/health, /api/predict, /api/feedback
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   ├── deploy_azure.sh        Azure Container Apps deployment script
 │   ├── DEPLOY.md              Step-by-step deployment guide
 │   └── .env.example
-├── web/                       Static frontend (EN/AR, light/dark)
-│   ├── index.html
-│   ├── config.js              API_BASE and UI settings
-│   ├── css/styles.css
-│   ├── js/api.js, app.js, i18n.js
-│   ├── data/knowledge_base.json
-│   └── tools/build_kb.py
-├── streamlit_app/             Streamlit demo, calls the Azure API
-│   ├── app.py
+├── streamlit_app/             the live demo, calls the Azure API
+│   ├── app.py, advice.py
 │   ├── i18n.js
-│   ├── samples/               11 PlantVillage sample photos
+│   ├── samples/               11 PlantVillage sample photos (.b64) and samples.json
 │   └── requirements.txt
-├── notebooks/
-│   ├── 2_Model_Development_Evaluation.ipynb
-│   └── 4_Final_Heads_Expansion.ipynb
+├── notebooks/                 milestone notebooks, plus head-expansion-retrain/ cell files
+├── data/raw/PlantVillage-Dataset/   vendored copy of the PlantVillage dataset tooling
 ├── docs/
 │   ├── AI_Crop_Doctor_Final_Presentation.pptx   Final graduation presentation
 │   ├── Kaggle_Notebooks_M2.md                   Milestone 2 Kaggle notebook links
-│   └── Kaggle_Notebooks_M3.md                   Milestone 3 Kaggle notebook link
+│   ├── Kaggle_Notebooks_M3.md                   Milestone 3 Kaggle notebook links
+│   └── screenshots/                             app screenshots
 └── reports/
     ├── m2_final_report.json
     ├── test_classification_report.csv
