@@ -33,11 +33,11 @@ https://ai-crop-doctor-omar.streamlit.app/ (the first request after idle can tak
 
 Screenshots of the live app:
 
-![Home screen: one leaf photo in, the most likely condition and what to do about it](docs/screenshots/app-home.svg)
+![Home screen: one leaf photo in, the most likely condition and what to do about it](docs/screenshots/app-home-2026-12.svg)
 
 ![Result for a tomato late blight sample photo, with the sourced advice card](docs/screenshots/app-result.svg)
 
-![Not sure state: the app asks for a better photo instead of guessing](docs/screenshots/app-not-sure.svg)
+![Not sure state: the app asks for a better photo instead of guessing](docs/screenshots/app-not-sure-2026-12.svg)
 
 ---
 
