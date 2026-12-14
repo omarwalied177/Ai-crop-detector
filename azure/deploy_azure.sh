@@ -65,4 +65,4 @@ FQDN=$(az containerapp show --name "$APP_NAME" --resource-group "$RESOURCE_GROUP
 echo
 echo "Deployed. API base URL: https://$FQDN"
 echo "Health check:          https://$FQDN/api/health"
-echo "Next: set API_BASE=\"https://$FQDN\" in web/config.js and redeploy the Vercel site."
+echo "Next: set API_URL=\"https://$FQDN\" in the Streamlit app settings."
