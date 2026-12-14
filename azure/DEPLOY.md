@@ -1,10 +1,10 @@
 # Deploying the model API on Azure Container Apps
 
 The API container is stateless. Model weights are downloaded once per replica at
-start-up from the private Hugging Face repo `omarwalied/ai-crop-doctor-weights`
-(folder `balsample`, about 199 MB), using a read token stored as a Container App
-secret. The earlier plan used a 1.6 GB bundle zip in Blob Storage; that bundle is the
-previous CLIP + DINOv2 model and is no longer the target.
+start-up from the private Hugging Face repo `omarwalied/ai-crop-doctor-weights-v3`
+(about 199 MB), using a read token stored as a Container App secret. The earlier plan
+used a 1.6 GB bundle zip in Blob Storage; that bundle is the previous CLIP + DINOv2
+model and is no longer the target.
 
 ## 0. Prerequisites
 
@@ -75,7 +75,7 @@ curl -s -X POST "$API/api/predict" -F "file=@leaf.jpg" | python -m json.tool
 ```
 
 Expected: `predictions` holds up to three `Crop___Condition` labels with confidences,
-and `uncertain` turns true below `CONFIDENCE_THRESHOLD` (0.60).
+and `uncertain` turns true below `CONFIDENCE_THRESHOLD` (0.70, the deployed value).
 
 ## 4. Point the web interface at it
 
