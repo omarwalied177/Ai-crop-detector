@@ -235,7 +235,8 @@ The final presentation is in `docs/`. The Streamlit demo lists all 12 crops and 
 │   ├── samples/               11 PlantVillage sample photos (.b64) and samples.json
 │   └── requirements.txt
 ├── notebooks/                 milestone notebooks, plus head-expansion-retrain/ cell files
-├── data/raw/PlantVillage-Dataset/   vendored copy of the PlantVillage dataset tooling
+├── data/raw/README.md         where to download the datasets (images are not committed)
+├── LICENSE                    MIT
 ├── docs/
 │   ├── AI_Crop_Doctor_Final_Presentation.pptx   Final graduation presentation
 │   ├── Kaggle_Notebooks_M2.md                   Milestone 2 Kaggle notebook links
