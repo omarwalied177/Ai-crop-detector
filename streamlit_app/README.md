@@ -1,6 +1,6 @@
 # AI Crop Doctor - Streamlit app
 
-Streamlit front end that copies the look and the EN/AR text of `web/`.
+Streamlit front end. It carries its own EN/AR strings in `i18n.js`.
 
 - Run: `pip install -r requirements.txt && streamlit run app.py`
 - Live: https://ai-crop-doctor-omar.streamlit.app/ (connected to the Azure API, so it
