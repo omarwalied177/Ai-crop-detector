@@ -77,14 +77,15 @@ curl -s -X POST "$API/api/predict" -F "file=@leaf.jpg" | python -m json.tool
 Expected: `predictions` holds up to three `Crop___Condition` labels with confidences,
 and `uncertain` turns true below `CONFIDENCE_THRESHOLD` (0.70, the deployed value).
 
-## 4. Point the web interface at it
+## 4. Point the app at it
 
-Edit `web/config.js` so `API_BASE` is the Container App URL, commit, and let Vercel
-redeploy. CORS is open by default; restrict it with:
+The Streamlit app (`streamlit_app/app.py`) reads the API base from its `API_URL`
+environment variable, set in the Streamlit Cloud app settings. CORS is open by
+default; restrict it to the app's origin with:
 
 ```bash
 az containerapp update -n ai-crop-doctor-api -g rg-ai-crop-doctor \
-  --set-env-vars CORS_ORIGINS=https://your-app.vercel.app
+  --set-env-vars CORS_ORIGINS=https://ai-crop-doctor-omar.streamlit.app
 ```
 
 ## Cost and cleanup
@@ -95,6 +96,6 @@ az group delete -n rg-ai-crop-doctor --yes --no-wait
 
 ## What the API does not do
 
-- Grad-CAM: the response returns `gradcam: null` and the UI hides the heat-map toggle.
+- Grad-CAM: the response returns `gradcam: null`, and no interface shows a heatmap.
 - ONNX / INT8 export and latency benchmarking: not implemented. The service runs the
   PyTorch encoders directly, about 25 seconds per photo on CPU.
