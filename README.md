@@ -37,8 +37,6 @@ Screenshots of the live app:
 
 ![Result for a tomato late blight sample photo, with the sourced advice card](docs/screenshots/app-result.svg)
 
-![Not sure state: the app asks for a better photo instead of guessing](docs/screenshots/app-not-sure-2026-12.svg)
-
 ---
 
 ## Final model (upgraded heads live since 4 December 2026; Potato heads updated 7 December 2026; Corn and Squash heads updated 8 December 2026)
