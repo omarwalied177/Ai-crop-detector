@@ -4,6 +4,7 @@ Final Stage 3 notebook (run on the team Kaggle account mohamedmohamed778):
 
 1. **Final — tomato head expansion** — expands the Tomato disease head from 3 to 6 classes, resuming from the completed multicrop bundle; robustness/calibration stage.
    https://www.kaggle.com/code/mohamedmohamed778/final
+
 ---
 
 ## December 2026 head expansion (Potato retrain, live since 7 December 2026)
