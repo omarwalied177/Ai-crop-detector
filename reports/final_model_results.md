@@ -45,8 +45,10 @@ Accuracy on held-out test sets:
   photos is one or two images, so none of this is a proven improvement.
 - The field test sets are small. One photo moves a class score by 5 to 10 points, so
   per-class ordering is rough and the overall figure is an estimate.
-- The model is still unproven on fresh photos that nobody tuned on. A final check on
-  about 100 new labelled photos is the missing step.
+- The check on fresh photos has since been run: 3,921 untouched photos on 4 December
+  (83.4% answering everything, 91.1% at the 0.70 threshold) and the official PlantWild
+  test split on 8 December (3,677 field photos, 79.20% end to end, 89.63% with the crop
+  given). The README carries the current numbers; this note is the 28 November record.
 
 ## Weakest classes
 
@@ -68,12 +70,14 @@ botrytis have no test photos, so their accuracy is unknown.
 
 ## Weights
 
-Private Hugging Face model repo `omarwalied/ai-crop-doctor-weights`, folder `balsample`,
-about 199 MB:
+The export this note describes is the private Hugging Face model repo
+`omarwalied/ai-crop-doctor-weights`, folder `balsample`, about 199 MB. The deployed
+weights are `omarwalied/ai-crop-doctor-weights-v3`, which carries 12 heads and 56
+classes:
 
 ```
 router.pt              crop router, 12 crops
-heads/*.pt             11 per-crop disease heads
+heads/*.pt             11 per-crop disease heads at this date (12 in the v3 bundle)
 dinov2_lora_state.pt   LoRA adapter for DINOv2
 config.json            variant, LoRA settings, router classes
 class_lists.json       class names per head
