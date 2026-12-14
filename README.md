@@ -31,11 +31,13 @@ Team 36, DEPI AI & Data Science graduation project. Each member owned one projec
 
 https://ai-crop-doctor-omar.streamlit.app/ (the first request after idle can take a few minutes).
 
-Screenshot of the live app:
+Screenshots of the live app:
 
-![Result for a tomato late blight sample photo, with treatment steps](docs/screenshots/app-result.svg)
+![Home screen: one leaf photo in, the most likely condition and what to do about it](docs/screenshots/app-home.svg)
 
-The home and "not sure" screenshots in `docs/screenshots/` were captured on 3 December and no longer match the app, so they are not shown here.
+![Result for a tomato late blight sample photo, with the sourced advice card](docs/screenshots/app-result.svg)
+
+![Not sure state: the app asks for a better photo instead of guessing](docs/screenshots/app-not-sure.svg)
 
 ---
 
