@@ -4,7 +4,7 @@
 set -euo pipefail
 
 RESOURCE_GROUP="${RESOURCE_GROUP:-rg-ai-crop-doctor}"  # already exists in francecentral
-# EUI student subscriptions only allow polandcentral, francecentral, austriaeast,
+# Student subscriptions only allow polandcentral, francecentral, austriaeast,
 # denmarkeast and italynorth (swedencentral is rejected by policy).
 LOCATION="${LOCATION:-francecentral}"
 ACR_NAME="${ACR_NAME:-aicropdoctoracr}"
@@ -29,7 +29,7 @@ echo "==> Azure Container Registry $ACR_NAME"
 az acr create --resource-group "$RESOURCE_GROUP" --name "$ACR_NAME" --sku Basic --admin-enabled true --output none
 
 echo "==> Building image crop-doctor-api:$IMAGE_TAG"
-# NOTE: the EUI student subscription rejects this with TasksOperationsNotAllowed.
+# NOTE: this student subscription rejects this with TasksOperationsNotAllowed.
 # In that case build locally instead: docker build -t crop-doctor-api:$IMAGE_TAG .
 #   az acr login -n "$ACR_NAME"
 #   docker tag crop-doctor-api:$IMAGE_TAG "$ACR_NAME.azurecr.io/crop-doctor-api:$IMAGE_TAG"
